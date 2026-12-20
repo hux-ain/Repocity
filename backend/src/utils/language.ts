@@ -1,0 +1,37 @@
+const LANGUAGE_MAP: Record<string, string> = {
+  ts: 'TypeScript',
+  tsx: 'TypeScript',
+  js: 'JavaScript',
+  jsx: 'JavaScript',
+  mjs: 'JavaScript',
+  cjs: 'JavaScript',
+  php: 'PHP',
+  py: 'Python',
+  java: 'Java',
+  kt: 'Kotlin',
+  go: 'Go',
+  rs: 'Rust',
+  rb: 'Ruby',
+  cs: 'C#',
+  cpp: 'C++',
+  c: 'C',
+  h: 'C',
+  swift: 'Swift',
+  dart: 'Dart',
+  vue: 'Vue',
+  svelte: 'Svelte',
+  html: 'HTML',
+  css: 'CSS',
+  scss: 'CSS',
+  json: 'JSON',
+  md: 'Markdown',
+  mdx: 'Markdown',
+  yml: 'YAML',
+  yaml: 'YAML',
+  sql: 'SQL',
+  sh: 'Shell',
+};
+
+export function detectLanguage(ext: string): string {
+  return LANGUAGE_MAP[ext] ?? 'Other';
+}

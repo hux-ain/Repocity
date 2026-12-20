@@ -1,0 +1,27 @@
+-- RepoCity database schema (PostgreSQL / Neon)
+
+CREATE TABLE IF NOT EXISTS repos (
+  id              BIGSERIAL PRIMARY KEY,
+  owner           VARCHAR(100) NOT NULL,
+  name            VARCHAR(100) NOT NULL,
+  default_branch  VARCHAR(100) NOT NULL,
+  description     TEXT,
+  stars           INTEGER NOT NULL DEFAULT 0,
+  file_count      INTEGER NOT NULL DEFAULT 0,
+  tree            JSONB NOT NULL,
+  fetched_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT repos_owner_name_unique UNIQUE (owner, name)
+);
+
+CREATE TABLE IF NOT EXISTS file_summaries (
+  id          BIGSERIAL PRIMARY KEY,
+  repo_id     BIGINT NOT NULL REFERENCES repos(id) ON DELETE CASCADE,
+  path        TEXT NOT NULL,
+  sha         VARCHAR(40) NOT NULL,
+  summary     TEXT NOT NULL,
+  model       VARCHAR(100) NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT file_summaries_repo_path_sha_unique UNIQUE (repo_id, path, sha)
+);
+
+CREATE INDEX IF NOT EXISTS idx_file_summaries_repo_id ON file_summaries(repo_id);

@@ -1,0 +1,109 @@
+import { sql } from '../config/db';
+import type { RepoData, RepoFile } from '../types/repo.types';
+import type { AiFileSummary } from '../types/summary.types';
+
+interface StoredTree {
+  truncated: boolean;
+  files: RepoFile[];
+}
+
+/* ---------- Repos ---------- */
+
+// 24 ghante se purana data dobara GitHub se aayega
+export async function getCachedRepo(owner: string, name: string): Promise<RepoData | null> {
+  const rows = await sql`
+    SELECT owner, name, default_branch, description, stars, file_count, tree, fetched_at
+    FROM repos
+    WHERE owner = ${owner}
+      AND name = ${name}
+      AND fetched_at > NOW() - INTERVAL '24 hours'
+    LIMIT 1
+  `;
+
+  if (rows.length === 0) return null;
+
+  const row = rows[0];
+  const tree = row.tree as StoredTree;
+
+  return {
+    owner: row.owner,
+    name: row.name,
+    defaultBranch: row.default_branch,
+    description: row.description,
+    stars: Number(row.stars),
+    fileCount: Number(row.file_count),
+    truncated: tree.truncated,
+    files: tree.files,
+    fetchedAt: new Date(row.fetched_at).toISOString(),
+  };
+}
+
+export async function saveRepo(data: RepoData): Promise<void> {
+  const tree = JSON.stringify({ truncated: data.truncated, files: data.files } satisfies StoredTree);
+
+  await sql`
+    INSERT INTO repos (owner, name, default_branch, description, stars, file_count, tree, fetched_at)
+    VALUES (
+      ${data.owner}, ${data.name}, ${data.defaultBranch}, ${data.description},
+      ${data.stars}, ${data.fileCount}, ${tree}::jsonb, NOW()
+    )
+    ON CONFLICT (owner, name) DO UPDATE SET
+      default_branch = EXCLUDED.default_branch,
+      description    = EXCLUDED.description,
+      stars          = EXCLUDED.stars,
+      file_count     = EXCLUDED.file_count,
+      tree           = EXCLUDED.tree,
+      fetched_at     = NOW()
+  `;
+}
+
+export async function getRepoId(owner: string, name: string): Promise<number | null> {
+  const rows = await sql`
+    SELECT id FROM repos WHERE owner = ${owner} AND name = ${name} LIMIT 1
+  `;
+  return rows.length > 0 ? Number(rows[0].id) : null;
+}
+
+/* ---------- File summaries ---------- */
+
+// sha same hai = file nahi badli = purani summary hi sahi hai
+export async function getCachedSummary(
+  repoId: number,
+  path: string,
+  sha: string
+): Promise<{ summary: AiFileSummary; model: string } | null> {
+  const rows = await sql`
+    SELECT summary, model
+    FROM file_summaries
+    WHERE repo_id = ${repoId} AND path = ${path} AND sha = ${sha}
+    LIMIT 1
+  `;
+
+  if (rows.length === 0) return null;
+
+  try {
+    return {
+      summary: JSON.parse(rows[0].summary) as AiFileSummary,
+      model: rows[0].model,
+    };
+  } catch {
+    return null; // kharab data ho to dobara AI se banwa lo
+  }
+}
+
+export async function saveSummary(
+  repoId: number,
+  path: string,
+  sha: string,
+  summary: AiFileSummary,
+  model: string
+): Promise<void> {
+  await sql`
+    INSERT INTO file_summaries (repo_id, path, sha, summary, model)
+    VALUES (${repoId}, ${path}, ${sha}, ${JSON.stringify(summary)}, ${model})
+    ON CONFLICT (repo_id, path, sha) DO UPDATE SET
+      summary    = EXCLUDED.summary,
+      model      = EXCLUDED.model,
+      created_at = NOW()
+  `;
+}
