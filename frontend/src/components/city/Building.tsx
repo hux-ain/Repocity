@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
-import type { LayoutItem } from '@/lib/gridLayout';
+import type { LayoutItem } from '@/lib/treemapLayout';
 import type { RepoFile } from '@/types';
 
 interface BuildingProps {
@@ -16,7 +16,7 @@ export function Building({ item, isSelected, onHover, onSelect }: BuildingProps)
   const [hovered, setHovered] = useState(false);
 
   function handlePointerOver(event: ThreeEvent<PointerEvent>) {
-    event.stopPropagation(); // peeche wali building ko hover na mile
+    event.stopPropagation();
     setHovered(true);
     onHover(item.file);
     document.body.style.cursor = 'pointer';
@@ -44,7 +44,7 @@ export function Building({ item, isSelected, onHover, onSelect }: BuildingProps)
       castShadow
       receiveShadow
     >
-      <boxGeometry args={[0.8, item.height, 0.8]} />
+      <boxGeometry args={[item.footprint, item.height, item.footprint]} />
       <meshStandardMaterial
         color={isSelected ? '#ffffff' : item.color}
         emissive={item.color}
