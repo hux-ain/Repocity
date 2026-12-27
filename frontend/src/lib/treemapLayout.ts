@@ -41,10 +41,10 @@ export interface TreemapLayout {
 /* ---------- Settings ---------- */
 
 const CELL_SIZE = 1.6; // ek building ki jagah
-const PADDING = 0.4;   // mohallon ke beech sadak
+const PADDING = 0.6;   // mohallon ke beech sadak
 
 export function getBuildingHeight(size: number): number {
-  return 0.3 + Math.log10(size + 1) * 0.6;
+  return 0.4 + Math.log10(size + 1) * 1.0;
 }
 
 /* ---------- 1. Files ki list se folder tree banao (tayyar hai) ---------- */
@@ -99,7 +99,7 @@ function placeFilesInRect(files: RepoFile[], rect: Rect, items: LayoutItem[]): v
       x: rect.x + (col + 0.5) * cellWidth,
       z: rect.z + (row + 0.5) * cellDepth,
       height: getBuildingHeight(file.size),
-      footprint: Math.min(cellWidth, cellDepth) * 0.7,
+      footprint: Math.min(cellWidth, cellDepth) * 0.55,
       color: getLanguageColor(file.language),
     });
   });
