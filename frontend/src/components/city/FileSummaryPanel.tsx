@@ -42,7 +42,7 @@ export function FileSummaryPanel({ owner, repo, file, onClose, onSelectPath }: F
   }, [owner, repo, file.path, retryCount]);
 
   return (
-    <aside className="absolute bottom-4 right-4 top-4 w-96 overflow-y-auto rounded-lg bg-gray-900/90 p-5 backdrop-blur">
+    <aside className="absolute bottom-4 right-4 top-4 z-10 w-96 overflow-y-auto rounded-lg bg-gray-900/90 p-5 backdrop-blur">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <h2 className="break-all font-mono text-sm">{file.path}</h2>

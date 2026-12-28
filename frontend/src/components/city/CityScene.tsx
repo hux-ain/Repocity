@@ -10,6 +10,7 @@ import type { RepoFile } from '@/types';
 interface CitySceneProps {
   files: RepoFile[];
   selectedPath: string | null;
+  highlightedPaths: string[];
   onHover: (file: RepoFile | null) => void;
   onSelect: (file: RepoFile | null) => void;
 }
@@ -19,7 +20,8 @@ const DISTRICT_COLORS = ['#1a2436', '#202d45', '#273754', '#2e4163', '#354b72'];
 const DISTRICT_THICKNESS = 0.04;
 const SKY_COLOR = '#05070d';
 
-export function CityScene({ files, selectedPath, onHover, onSelect }: CitySceneProps) {
+export function CityScene({ files, selectedPath, highlightedPaths, onHover, onSelect }: CitySceneProps) {
+  const highlightedSet = useMemo(() => new Set(highlightedPaths), [highlightedPaths]);
   const layout = useMemo(() => buildTreemapLayout(files), [files]);
   const size = Math.max(layout.size, 8);
 
@@ -113,6 +115,7 @@ export function CityScene({ files, selectedPath, onHover, onSelect }: CitySceneP
           key={`label-${district.path}`}
           position={[district.x + district.width / 2, 0.3, district.z + district.depth + 0.1]}
           center
+          zIndexRange={[5, 0]}
           style={{ pointerEvents: 'none' }}
         >
           <div className="whitespace-nowrap rounded bg-gray-900/70 px-2 py-0.5 font-mono text-[11px] text-sky-300">
@@ -126,6 +129,7 @@ export function CityScene({ files, selectedPath, onHover, onSelect }: CitySceneP
           key={item.file.path}
           item={item}
           isSelected={item.file.path === selectedPath}
+          isHighlighted={highlightedSet.has(item.file.path)}
           isTallest={item.file.path === tallestPath}
           onHover={onHover}
           onSelect={onSelect}
@@ -134,7 +138,7 @@ export function CityScene({ files, selectedPath, onHover, onSelect }: CitySceneP
 
       <OrbitControls
         makeDefault
-        autoRotate={autoRotate && !selectedPath}
+        autoRotate={autoRotate && !selectedPath && highlightedPaths.length === 0}
         autoRotateSpeed={0.4}
         onStart={() => setAutoRotate(false)}
         enableDamping

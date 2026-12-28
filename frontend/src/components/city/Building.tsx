@@ -10,6 +10,7 @@ import type { RepoFile } from '@/types';
 interface BuildingProps {
   item: LayoutItem;
   isSelected: boolean;
+  isHighlighted: boolean; // AI chat ke jawab wali file
   isTallest: boolean;
   onHover: (file: RepoFile | null) => void;
   onSelect: (file: RepoFile) => void;
@@ -18,7 +19,7 @@ interface BuildingProps {
 const CAP_HEIGHT = 0.08;    // chhat par language ke rang ki roshan patti
 const NIGHT_TINT = new THREE.Color('#1a2030');
 
-export function Building({ item, isSelected, isTallest, onHover, onSelect }: BuildingProps) {
+export function Building({ item, isSelected, isHighlighted, isTallest, onHover, onSelect }: BuildingProps) {
   const [hovered, setHovered] = useState(false);
 
   const bodyHeight = Math.max(item.height - CAP_HEIGHT, 0.1);
@@ -77,8 +78,9 @@ export function Building({ item, isSelected, isTallest, onHover, onSelect }: Bui
     onSelect(item.file);
   }
 
-  const windowGlow = isSelected ? 2.2 : hovered ? 1.7 : 1.1;
-  const capGlow = isSelected ? 1.6 : hovered ? 1.1 : 0.35;
+  const windowGlow = isSelected ? 2.2 : isHighlighted || hovered ? 1.7 : 1.1;
+  const capGlow = isSelected ? 1.6 : isHighlighted ? 1.4 : hovered ? 1.1 : 0.35;
+  const capColor = isSelected ? '#ffffff' : isHighlighted ? '#fbbf24' : item.color;
   const antennaHeight = Math.max(item.height * 0.25, 0.6);
 
   return (
@@ -106,8 +108,8 @@ export function Building({ item, isSelected, isTallest, onHover, onSelect }: Bui
       <mesh position={[0, bodyHeight + CAP_HEIGHT / 2, 0]}>
         <boxGeometry args={[item.footprint * 1.02, CAP_HEIGHT, item.footprint * 1.02]} />
         <meshStandardMaterial
-          color={isSelected ? '#ffffff' : item.color}
-          emissive={isSelected ? '#ffffff' : item.color}
+          color={capColor}
+          emissive={capColor}
           emissiveIntensity={capGlow}
           roughness={0.5}
         />
@@ -125,6 +127,21 @@ export function Building({ item, isSelected, isTallest, onHover, onSelect }: Bui
             <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={3} toneMapped={false} />
           </mesh>
         </>
+      )}
+
+      {/* Chat ke jawab wali building ke upar sunehri roshni */}
+      {isHighlighted && !isSelected && (
+        <mesh position={[0, item.height + 2.5, 0]}>
+          <cylinderGeometry args={[item.footprint * 0.12, item.footprint * 0.12, 5, 12, 1, true]} />
+          <meshBasicMaterial
+            color="#fbbf24"
+            transparent
+            opacity={0.3}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+            toneMapped={false}
+          />
+        </mesh>
       )}
 
       {/* Select hui building ke upar roshni ka sutoon */}

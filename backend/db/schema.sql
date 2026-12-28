@@ -25,3 +25,11 @@ CREATE TABLE IF NOT EXISTS file_summaries (
 );
 
 CREATE INDEX IF NOT EXISTS idx_file_summaries_repo_id ON file_summaries(repo_id);
+
+-- Poore repo ka AI overview (scope, architecture, flow diagram, folders)
+CREATE TABLE IF NOT EXISTS repo_overviews (
+  repo_id     BIGINT PRIMARY KEY REFERENCES repos(id) ON DELETE CASCADE,
+  overview    TEXT NOT NULL,
+  model       VARCHAR(100) NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

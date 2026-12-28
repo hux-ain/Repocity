@@ -1,6 +1,7 @@
 import { sql } from '../config/db';
 import type { RepoData, RepoFile } from '../types/repo.types';
 import type { AiFileSummary } from '../types/summary.types';
+import type { RepoOverview } from '../types/overview.types';
 
 interface StoredTree {
   truncated: boolean;
@@ -103,6 +104,74 @@ export async function saveSummary(
     VALUES (${repoId}, ${path}, ${sha}, ${JSON.stringify(summary)}, ${model})
     ON CONFLICT (repo_id, path, sha) DO UPDATE SET
       summary    = EXCLUDED.summary,
+      model      = EXCLUDED.model,
+      created_at = NOW()
+  `;
+}
+// Chat ke liye: is repo ki bani hui summaries (sab se nayi pehle)
+export async function getRecentSummaries(
+  repoId: number,
+  limit: number
+): Promise<{ path: string; summary: AiFileSummary }[]> {
+  // Har file ki sirf aakhri summary, phir sab se nayi pehle
+  const rows = await sql`
+    SELECT path, summary
+    FROM (
+      SELECT DISTINCT ON (path) path, summary, created_at
+      FROM file_summaries
+      WHERE repo_id = ${repoId}
+      ORDER BY path, created_at DESC
+    ) AS latest
+    ORDER BY created_at DESC
+    LIMIT ${limit}
+  `;
+
+  const summaries: { path: string; summary: AiFileSummary }[] = [];
+
+  for (const row of rows) {
+    try {
+      summaries.push({ path: row.path, summary: JSON.parse(row.summary) as AiFileSummary });
+    } catch {
+      // kharab row chhor do
+    }
+  }
+
+  return summaries;
+}
+
+/* ---------- Repo overview ---------- */
+
+// Overview 7 din tak purana na ho to wahi do
+export async function getCachedOverview(
+  repoId: number
+): Promise<{ overview: RepoOverview; model: string; createdAt: string } | null> {
+  const rows = await sql`
+    SELECT overview, model, created_at
+    FROM repo_overviews
+    WHERE repo_id = ${repoId}
+      AND created_at > NOW() - INTERVAL '7 days'
+    LIMIT 1
+  `;
+
+  if (rows.length === 0) return null;
+
+  try {
+    return {
+      overview: JSON.parse(rows[0].overview) as RepoOverview,
+      model: rows[0].model,
+      createdAt: new Date(rows[0].created_at).toISOString(),
+    };
+  } catch {
+    return null; // kharab data ho to dobara banwa lo
+  }
+}
+
+export async function saveOverview(repoId: number, overview: RepoOverview, model: string): Promise<void> {
+  await sql`
+    INSERT INTO repo_overviews (repo_id, overview, model)
+    VALUES (${repoId}, ${JSON.stringify(overview)}, ${model})
+    ON CONFLICT (repo_id) DO UPDATE SET
+      overview   = EXCLUDED.overview,
       model      = EXCLUDED.model,
       created_at = NOW()
   `;

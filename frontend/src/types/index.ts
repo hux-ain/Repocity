@@ -37,3 +37,34 @@ export interface ApiResponse<T> {
   data?: T;
   message?: string;
 }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatReply {
+  answer: string;
+  relatedFiles: string[];
+  readFiles: string[]; // jo files AI ne khud padhin
+  model: string;
+}
+
+export interface RepoOverview {
+  summary: string;
+  purpose: string;
+  audience: string;
+  features: string[];
+  outOfScope: string[];
+  techStack: string[];
+  layers: { name: string; description: string; paths: string[] }[];
+  flow: {
+    nodes: { id: string; label: string }[];
+    edges: { from: string; to: string; label: string }[];
+  };
+  folders: { path: string; description: string }[];
+  readFiles: string[];
+  model: string;
+  cached: boolean;
+  createdAt: string;
+}
