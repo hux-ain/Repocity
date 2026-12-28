@@ -1,0 +1,101 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faRightFromBracket, faUser } from '@fortawesome/free-solid-svg-icons';
+import { useAuth } from '@/lib/auth';
+
+export function UserMenu({ className = '' }: { className?: string }) {
+  const { user, loading, loginEnabled, login, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Bahar click ya Escape = menu band
+  useEffect(() => {
+    if (!open) return;
+
+    function handleClick(event: MouseEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
+
+  if (loading) {
+    return <div className={`h-9 w-9 animate-pulse rounded-full bg-surface-2 ${className}`} aria-hidden="true" />;
+  }
+
+  if (!loginEnabled) return null; // server par login set nahi hai
+
+  if (!user) {
+    return (
+      <button
+        onClick={() => login()}
+        className={`flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink transition hover:border-accent hover:text-accent ${className}`}
+      >
+        <FontAwesomeIcon icon={faGithub} className="text-base" />
+        <span className="hidden sm:inline">Login with GitHub</span>
+        <span className="sm:hidden">Login</span>
+      </button>
+    );
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    await logout();
+    setLoggingOut(false);
+    setOpen(false);
+  }
+
+  return (
+    <div ref={menuRef} className={`relative ${className}`}>
+      <button
+        onClick={() => setOpen((value) => !value)}
+        aria-label="Account menu"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line bg-surface text-ink-2 transition hover:scale-110 hover:border-accent"
+      >
+        {user.avatarUrl ? (
+          <Image src={user.avatarUrl} alt="" width={36} height={36} className="h-full w-full object-cover" />
+        ) : (
+          <FontAwesomeIcon icon={faUser} />
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-11 z-30 w-56 origin-top-right animate-pop-in rounded-xl border border-line bg-surface p-2 text-ink shadow-xl"
+        >
+          <div className="border-b border-line px-2 pb-2">
+            <p className="truncate text-sm font-semibold">{user.name ?? user.username}</p>
+            <p className="truncate text-xs text-ink-3">
+              <FontAwesomeIcon icon={faGithub} className="mr-1" />@{user.username}
+            </p>
+          </div>
+          <button
+            role="menuitem"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-ink-2 transition hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+          >
+            <FontAwesomeIcon icon={faRightFromBracket} />
+            {loggingOut ? 'Logging out...' : 'Logout'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -2,16 +2,20 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 import { env, isDev } from './config/env';
 import { apiLimiter } from './middlewares/rateLimit.middleware';
+import { checkOrigin, loadUser } from './middlewares/auth.middleware';
 import { notFound, errorHandler } from './middlewares/error.middleware';
 import healthRoutes from './routes/health.routes';
 import repoRoutes from './routes/repo.routes';
+import authRoutes from './routes/auth.routes';
+import meRoutes from './routes/me.routes';
 
 export const app = express();
 
-// Render ek proxy ke peeche chalata hai. Is ke baghair rate limiter
-// har user ko ek hi IP samjhega (proxy ka IP).
+// Hosting (Render) aur Next.js dono proxy ki tarah aage request bhejte hain.
+// Is ke baghair rate limiter har user ko ek hi IP samjhega.
 app.set('trust proxy', 1);
 
 // Security & parsing
@@ -19,20 +23,26 @@ app.use(helmet());
 app.use(
   cors({
     origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
+    credentials: true,
   })
 );
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
 
 // Logging (sirf development mein)
 if (isDev) {
   app.use(morgan('dev'));
 }
 
-// Rate limit on all API routes
+// Rate limit, phir login check (user ka pata ho to AI limit zyada milti hai)
 app.use('/api', apiLimiter);
+app.use('/api', checkOrigin);
+app.use('/api', loadUser);
 
 // Routes
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/me', meRoutes);
 app.use('/api/repos', repoRoutes);
 
 // 404 + error handler (hamesha sab se aakhir mein)

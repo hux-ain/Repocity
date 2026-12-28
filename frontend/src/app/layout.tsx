@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { themeInitScript } from '@/lib/theme';
+import { AuthProvider } from '@/lib/auth';
+import { LoginNotice } from '@/components/auth/LoginNotice';
 import './globals.css';
 
 // Font Awesome ki CSS upar import ho chuki hai, dobara mat jodo
@@ -20,7 +23,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased" suppressHydrationWarning>
-        {children}
+        <AuthProvider>
+          {children}
+          <Suspense fallback={null}>
+            <LoginNotice />
+          </Suspense>
+        </AuthProvider>
       </body>
     </html>
   );

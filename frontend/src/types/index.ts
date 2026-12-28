@@ -68,3 +68,34 @@ export interface RepoOverview {
   cached: boolean;
   createdAt: string;
 }
+
+export interface AuthUser {
+  id: number;
+  githubId: number;
+  username: string;
+  name: string | null;
+  avatarUrl: string | null;
+}
+
+export interface MeResponse {
+  user: AuthUser | null;
+  loginEnabled: boolean;
+}
+
+export interface RecentRepo {
+  owner: string;
+  name: string;
+  description: string | null;
+  stars: number;
+  fileCount: number;
+  lastVisitedAt: string;
+}
+
+export interface SavedChatMessage {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  relatedFiles: string[];
+  readFiles: string[];
+  createdAt: string;
+}

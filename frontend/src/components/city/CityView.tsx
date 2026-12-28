@@ -20,6 +20,7 @@ import { FileSummaryPanel } from './FileSummaryPanel';
 import { ChatPanel } from './ChatPanel';
 import { OverviewPanel } from '@/components/overview/OverviewPanel';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/auth/UserMenu';
 import type { RepoCityData, RepoFile } from '@/types';
 
 export function CityView() {
@@ -163,6 +164,7 @@ export function CityView() {
               Overview
             </button>
             <ThemeToggle />
+            <UserMenu />
           </nav>
         </div>
       </header>

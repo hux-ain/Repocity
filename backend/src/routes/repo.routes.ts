@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { getRepo } from '../controllers/repo.controller';
 import { getSummary } from '../controllers/summary.controller';
-import { postChat } from '../controllers/chat.controller';
+import { clearChatHistoryHandler, getChatHistoryHandler, postChat } from '../controllers/chat.controller';
 import { getOverview } from '../controllers/overview.controller';
 import { aiLimiter } from '../middlewares/rateLimit.middleware';
+import { requireAuth } from '../middlewares/auth.middleware';
 
 const router = Router();
 
@@ -18,5 +19,9 @@ router.get('/:owner/:repo/overview', aiLimiter, getOverview);
 
 // POST /api/repos/:owner/:repo/chat   body: { message, history, selectedPath }
 router.post('/:owner/:repo/chat', aiLimiter, postChat);
+
+// Saved chat (sirf login ke baad)
+router.get('/:owner/:repo/chat/history', requireAuth, getChatHistoryHandler);
+router.delete('/:owner/:repo/chat/history', requireAuth, clearChatHistoryHandler);
 
 export default router;

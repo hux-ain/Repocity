@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import {
   faArrowRight,
   faBookOpen,
   faComments,
   faPaperPlane,
   faRobot,
+  faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { sendChatMessage, ApiError } from '@/lib/api';
+import { clearChatHistory, getChatHistory, sendChatMessage, ApiError } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import type { ChatMessage } from '@/types';
 
 interface ChatEntry extends ChatMessage {
@@ -37,7 +40,11 @@ const SUGGESTIONS = [
 const MAX_INPUT_HEIGHT = 160; // is se lamba ho to andar scroll
 
 export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onSelectPath }: ChatPanelProps) {
+  const { user, loading: authLoading, loginEnabled, login } = useAuth();
   const [entries, setEntries] = useState<ChatEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [inputError, setInputError] = useState('');
@@ -49,6 +56,49 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [entries, loading]);
+
+  // Login ho to purani chat wapas lao
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+
+    const controller = new AbortController();
+    setHistoryLoading(true);
+
+    getChatHistory(owner, repo, controller.signal)
+      .then((messages) =>
+        setEntries(
+          messages.map((message) => ({
+            role: message.role,
+            content: message.content,
+            relatedFiles: message.relatedFiles,
+            readFiles: message.readFiles,
+          }))
+        )
+      )
+      .catch(() => {
+        // History na mile to khali chat se shuru (chat phir bhi chalti hai)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setHistoryLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [userId, owner, repo]);
+
+  async function handleClear() {
+    setClearing(true);
+    try {
+      await clearChatHistory(owner, repo);
+      setEntries([]);
+      onHighlight([]);
+    } catch (err) {
+      setInputError(err instanceof ApiError ? err.message : 'Could not clear the chat');
+    } finally {
+      setClearing(false);
+      setConfirmClear(false);
+    }
+  }
 
   // Panel band ho to chalti request cancel
   useEffect(() => () => controllerRef.current?.abort(), []);
@@ -67,7 +117,7 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
       setInputError('Type a question first');
       return;
     }
-    if (loading) return;
+    if (loading || historyLoading) return;
 
     // Sirf asli baatein history mein jayein (errors nahi)
     const history: ChatMessage[] = entries
@@ -130,14 +180,51 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
             {selectedPath ? `Looking at ${selectedPath.split('/').pop()}` : 'Ask anything about this codebase'}
           </p>
         </div>
-        <button onClick={onClose} aria-label="Close chat" className="text-ink-3 transition hover:rotate-90 hover:text-ink">
-          <FontAwesomeIcon icon={faXmark} />
-        </button>
+        <div className="flex items-center gap-3">
+          {user && entries.length > 0 && !loading &&
+            (confirmClear ? (
+              <div className="flex animate-pop-in items-center gap-1 text-xs">
+                <span className="text-ink-3">Clear chat?</span>
+                <button
+                  onClick={() => void handleClear()}
+                  disabled={clearing}
+                  className="rounded px-2 py-0.5 font-medium text-danger transition hover:bg-danger-soft disabled:opacity-50"
+                >
+                  {clearing ? '...' : 'Yes'}
+                </button>
+                <button
+                  onClick={() => setConfirmClear(false)}
+                  className="rounded px-2 py-0.5 text-ink-2 transition hover:bg-surface-2"
+                >
+                  No
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmClear(true)}
+                aria-label="Clear saved chat"
+                title="Clear saved chat"
+                className="text-ink-3 transition hover:text-danger"
+              >
+                <FontAwesomeIcon icon={faTrashCan} />
+              </button>
+            ))}
+          <button onClick={onClose} aria-label="Close chat" className="text-ink-3 transition hover:rotate-90 hover:text-ink">
+            <FontAwesomeIcon icon={faXmark} />
+          </button>
+        </div>
       </div>
 
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
-        {entries.length === 0 && (
+        {historyLoading && (
+          <p className="animate-pulse text-ink-3">
+            <FontAwesomeIcon icon={faComments} className="mr-2" />
+            Loading your saved chat...
+          </p>
+        )}
+
+        {entries.length === 0 && !historyLoading && (
           <div className="space-y-2">
             <p className="text-ink-2">Try a question:</p>
             {SUGGESTIONS.map((suggestion, index) => (
@@ -150,6 +237,16 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
                 {suggestion}
               </button>
             ))}
+
+            {!authLoading && !user && loginEnabled && (
+              <button
+                onClick={() => login()}
+                className="mt-4 w-full animate-fade-up rounded-lg border border-dashed border-line px-3 py-2 text-left text-xs text-ink-3 transition hover:border-accent hover:text-ink [animation-delay:200ms]"
+              >
+                <FontAwesomeIcon icon={faGithub} className="mr-2" />
+                Login with GitHub to save this chat and get a higher AI limit
+              </button>
+            )}
           </div>
         )}
 
@@ -218,7 +315,7 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
           />
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || historyLoading}
             aria-label="Send question"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition hover:brightness-110 disabled:opacity-50"
           >

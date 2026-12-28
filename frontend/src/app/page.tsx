@@ -1,7 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCity, faComments, faMap, faRobot } from '@fortawesome/free-solid-svg-icons';
 import { RepoSearch } from '@/components/home/RepoSearch';
+import { RecentCities } from '@/components/home/RecentCities';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/auth/UserMenu';
 
 const FEATURES = [
   { icon: faCity, title: '3D city', text: 'Files become buildings, folders become districts.' },
@@ -13,7 +15,10 @@ const FEATURES = [
 export default function HomePage() {
   return (
     <main className="theme-fade relative flex min-h-screen flex-col items-center justify-center px-6 py-16">
-      <ThemeToggle className="absolute right-6 top-6 animate-fade-in" />
+      <div className="absolute right-6 top-6 flex animate-fade-in items-center gap-2">
+        <ThemeToggle />
+        <UserMenu />
+      </div>
 
       <div className="w-full max-w-2xl text-center">
         <div
@@ -33,6 +38,8 @@ export default function HomePage() {
         <div className="animate-fade-up [animation-delay:160ms]">
           <RepoSearch />
         </div>
+
+        <RecentCities />
 
         <div className="mt-12 grid gap-3 text-left sm:grid-cols-2">
           {FEATURES.map((feature, index) => (

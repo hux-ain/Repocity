@@ -33,3 +33,49 @@ CREATE TABLE IF NOT EXISTS repo_overviews (
   model       VARCHAR(100) NOT NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ---------- Login with GitHub ----------
+
+-- GitHub se login karne wale users (password kabhi save nahi hota)
+CREATE TABLE IF NOT EXISTS users (
+  id             BIGSERIAL PRIMARY KEY,
+  github_id      BIGINT NOT NULL UNIQUE,
+  username       VARCHAR(100) NOT NULL,
+  name           VARCHAR(255),
+  avatar_url     TEXT,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_login_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Login sessions: cookie ka token sirf hash (SHA-256) ki shakal mein save hota hai
+CREATE TABLE IF NOT EXISTS sessions (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash  CHAR(64) NOT NULL UNIQUE,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+
+-- User ne kaunse repos kab dekhe (home page par "Recent cities")
+CREATE TABLE IF NOT EXISTS user_repo_visits (
+  user_id          BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  repo_id          BIGINT NOT NULL REFERENCES repos(id) ON DELETE CASCADE,
+  last_visited_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, repo_id)
+);
+
+-- Har user ki har repo ke saath chat
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id             BIGSERIAL PRIMARY KEY,
+  user_id        BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  repo_id        BIGINT NOT NULL REFERENCES repos(id) ON DELETE CASCADE,
+  role           VARCHAR(10) NOT NULL CHECK (role IN ('user', 'assistant')),
+  content        TEXT NOT NULL,
+  related_files  JSONB NOT NULL DEFAULT '[]'::jsonb,
+  read_files     JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_user_repo ON chat_messages(user_id, repo_id, id);
