@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTheme } from '@/lib/theme';
 import type { RepoOverview } from '@/types';
 
 interface FlowDiagramProps {
@@ -49,11 +50,11 @@ function SimpleFlow({ flow }: FlowDiagramProps) {
     <div className="space-y-2">
       {flow.edges.map((edge, index) => (
         <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded border border-indigo-500/60 bg-indigo-950/60 px-3 py-1 text-indigo-200">
+          <span className="rounded border border-accent/50 bg-accent-soft px-3 py-1 text-accent-ink">
             {labelOf.get(edge.from) ?? edge.from}
           </span>
-          <span className="text-xs text-gray-500">— {edge.label || 'to'} →</span>
-          <span className="rounded border border-indigo-500/60 bg-indigo-950/60 px-3 py-1 text-indigo-200">
+          <span className="text-xs text-ink-3">— {edge.label || 'to'} →</span>
+          <span className="rounded border border-accent/50 bg-accent-soft px-3 py-1 text-accent-ink">
             {labelOf.get(edge.to) ?? edge.to}
           </span>
         </div>
@@ -63,6 +64,7 @@ function SimpleFlow({ flow }: FlowDiagramProps) {
 }
 
 export function FlowDiagram({ flow }: FlowDiagramProps) {
+  const theme = useTheme(); // din/raat badle to diagram naye rangon mein dobara bane
   const [svg, setSvg] = useState('');
   const [error, setError] = useState('');
 
@@ -79,7 +81,7 @@ export function FlowDiagram({ flow }: FlowDiagramProps) {
         const mermaid = (await import('mermaid')).default;
         mermaid.initialize({
           startOnLoad: false,
-          theme: 'dark',
+          theme: theme === 'dark' ? 'dark' : 'neutral',
           securityLevel: 'strict',
           fontFamily: 'ui-sans-serif, system-ui, sans-serif',
         });
@@ -97,28 +99,28 @@ export function FlowDiagram({ flow }: FlowDiagramProps) {
     return () => {
       cancelled = true;
     };
-  }, [flow]);
+  }, [flow, theme]);
 
   if (flow.nodes.length === 0) {
-    return <p className="text-sm text-gray-500">No diagram available for this repository.</p>;
+    return <p className="text-sm text-ink-3">No diagram available for this repository.</p>;
   }
 
   if (error) {
     return (
       <div>
         <SimpleFlow flow={flow} />
-        <p className="mt-3 text-xs text-gray-600">Simple view shown (diagram error: {error.slice(0, 120)})</p>
+        <p className="mt-3 text-xs text-ink-3">Simple view shown (diagram error: {error.slice(0, 120)})</p>
       </div>
     );
   }
 
   if (!svg) {
-    return <div className="h-40 animate-pulse rounded-lg bg-gray-800" />;
+    return <div className="h-40 animate-pulse rounded-lg bg-surface-2" />;
   }
 
   return (
     <div
-      className="overflow-x-auto rounded-lg bg-gray-900 p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+      className="animate-fade-in overflow-x-auto rounded-lg bg-surface-2 p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
       // svg mermaid ne "strict" security mode mein banaya hai
       dangerouslySetInnerHTML={{ __html: svg }}
     />

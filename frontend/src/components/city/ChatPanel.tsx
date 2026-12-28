@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowRight,
+  faBookOpen,
+  faComments,
+  faPaperPlane,
+  faRobot,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import { sendChatMessage, ApiError } from '@/lib/api';
 import type { ChatMessage } from '@/types';
 
@@ -25,12 +34,15 @@ const SUGGESTIONS = [
   'Which files are the most important?',
 ];
 
+const MAX_INPUT_HEIGHT = 160; // is se lamba ho to andar scroll
+
 export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onSelectPath }: ChatPanelProps) {
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [inputError, setInputError] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
   // Naya message aaye to neeche scroll karo
@@ -40,6 +52,14 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
 
   // Panel band ho to chalti request cancel
   useEffect(() => () => controllerRef.current?.abort(), []);
+
+  // Likhte waqt box khud lamba ho (line bhar jaye to agli line)
+  useEffect(() => {
+    const box = inputRef.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${Math.min(box.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+  }, [input]);
 
   async function ask(question: string) {
     const message = question.trim();
@@ -89,29 +109,43 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
     void ask(input);
   }
 
+  // Enter = bhejo, Shift + Enter = nayi line
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void ask(input);
+    }
+  }
+
   return (
-    <aside className="absolute bottom-4 left-4 top-32 z-10 flex w-96 flex-col rounded-lg bg-gray-900/90 backdrop-blur">
+    <aside className="absolute bottom-4 left-3 top-20 z-10 flex w-96 animate-slide-in-left flex-col rounded-xl border border-line bg-surface/90 text-ink shadow-2xl backdrop-blur">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-800 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
-          <h2 className="text-sm font-semibold">💬 Ask the repo</h2>
-          <p className="text-xs text-gray-500">
+          <h2 className="text-sm font-semibold">
+            <FontAwesomeIcon icon={faComments} className="mr-2 text-accent" />
+            Ask the repo
+          </h2>
+          <p className="text-xs text-ink-3">
             {selectedPath ? `Looking at ${selectedPath.split('/').pop()}` : 'Ask anything about this codebase'}
           </p>
         </div>
-        <button onClick={onClose} aria-label="Close chat" className="text-gray-400 hover:text-white">✕</button>
+        <button onClick={onClose} aria-label="Close chat" className="text-ink-3 transition hover:rotate-90 hover:text-ink">
+          <FontAwesomeIcon icon={faXmark} />
+        </button>
       </div>
 
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
         {entries.length === 0 && (
           <div className="space-y-2">
-            <p className="text-gray-400">Try a question:</p>
-            {SUGGESTIONS.map((suggestion) => (
+            <p className="text-ink-2">Try a question:</p>
+            {SUGGESTIONS.map((suggestion, index) => (
               <button
                 key={suggestion}
                 onClick={() => void ask(suggestion)}
-                className="block w-full rounded bg-gray-800 px-3 py-2 text-left text-gray-300 hover:bg-gray-700"
+                className="block w-full animate-fade-up rounded-lg border border-line bg-surface-2 px-3 py-2 text-left text-ink-2 transition hover:border-accent hover:text-ink"
+                style={{ animationDelay: `${index * 60}ms` }}
               >
                 {suggestion}
               </button>
@@ -120,22 +154,23 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
         )}
 
         {entries.map((entry, index) => (
-          <div key={index} className={entry.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+          <div key={index} className={`flex animate-fade-up ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
               className={
                 entry.role === 'user'
-                  ? 'max-w-[85%] rounded-lg bg-sky-500 px-3 py-2 text-gray-950'
+                  ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-white'
                   : entry.isError
-                    ? 'max-w-[85%] rounded-lg bg-red-950 px-3 py-2 text-red-300'
-                    : 'max-w-[85%] rounded-lg bg-gray-800 px-3 py-2 text-gray-200'
+                    ? 'max-w-[85%] rounded-2xl rounded-bl-sm bg-danger-soft px-3 py-2 text-danger'
+                    : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-surface-2 px-3 py-2'
               }
             >
               {entry.readFiles && entry.readFiles.length > 0 && (
-                <p className="mb-1 text-[11px] text-gray-500">
-                  📖 Read {entry.readFiles.map((path) => path.split('/').pop()).join(', ')}
+                <p className="mb-1 text-[11px] text-ink-3">
+                  <FontAwesomeIcon icon={faBookOpen} className="mr-1" />
+                  Read {entry.readFiles.map((path) => path.split('/').pop()).join(', ')}
                 </p>
               )}
-              <p className="whitespace-pre-wrap leading-relaxed">{entry.content}</p>
+              <p className="whitespace-pre-wrap break-words leading-relaxed">{entry.content}</p>
 
               {entry.relatedFiles && entry.relatedFiles.length > 0 && (
                 <div className="mt-2 flex flex-col gap-1">
@@ -143,9 +178,10 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
                     <button
                       key={path}
                       onClick={() => onSelectPath(path)}
-                      className="truncate rounded bg-gray-900 px-2 py-1 text-left font-mono text-xs text-amber-300 hover:bg-gray-950"
+                      className="truncate rounded bg-surface px-2 py-1 text-left font-mono text-xs text-gold transition hover:translate-x-1"
                     >
-                      → {path}
+                      <FontAwesomeIcon icon={faArrowRight} className="mr-1" />
+                      {path}
                     </button>
                   ))}
                 </div>
@@ -154,33 +190,43 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
           </div>
         ))}
 
-        {loading && <p className="animate-pulse text-sky-400">🤖 Reading files and thinking...</p>}
+        {loading && (
+          <p className="animate-pulse text-accent">
+            <FontAwesomeIcon icon={faRobot} className="mr-2" />
+            Reading files and thinking...
+          </p>
+        )}
       </div>
 
-      {/* Input */}
-      <form onSubmit={handleSubmit} className="border-t border-gray-800 p-3">
-        <div className="flex gap-2">
-          <input
+      {/* Input: lambi baat khud agli line par jati hai */}
+      <form onSubmit={handleSubmit} className="border-t border-line p-3">
+        <div className="flex items-end gap-2">
+          <textarea
+            ref={inputRef}
             value={input}
+            rows={1}
             onChange={(event) => {
               setInput(event.target.value);
               if (inputError) setInputError('');
             }}
+            onKeyDown={handleKeyDown}
             maxLength={1000}
             placeholder="e.g. Where is routing handled?"
+            aria-label="Your question"
             aria-describedby="chat-input-error"
-            className="flex-1 rounded border border-gray-700 bg-gray-950 px-3 py-2 text-sm outline-none focus:border-sky-500"
+            className="flex-1 resize-none overflow-y-auto rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm leading-5 text-ink outline-none transition placeholder:text-ink-3 focus:border-accent"
           />
           <button
             type="submit"
             disabled={loading}
-            className="rounded bg-sky-500 px-3 py-2 text-sm font-semibold text-gray-950 hover:bg-sky-400 disabled:opacity-50"
+            aria-label="Send question"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition hover:brightness-110 disabled:opacity-50"
           >
-            Send
+            <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>
-        <p id="chat-input-error" aria-live="polite" className="mt-1 min-h-4 text-xs text-red-400">
-          {inputError}
+        <p id="chat-input-error" aria-live="polite" className="mt-1 min-h-4 text-xs text-danger">
+          {inputError || <span className="text-ink-3">Enter to send · Shift + Enter for a new line</span>}
         </p>
       </form>
     </aside>

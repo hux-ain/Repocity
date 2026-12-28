@@ -41,7 +41,7 @@ export interface TreemapLayout {
 /* ---------- Settings ---------- */
 
 const CELL_SIZE = 1.6; // ek building ki jagah
-const PADDING = 0.6;   // mohallon ke beech sadak
+export const PADDING = 0.6; // mohallon ke beech sadak
 
 export function getBuildingHeight(size: number): number {
   return 0.4 + Math.log10(size + 1) * 1.0;

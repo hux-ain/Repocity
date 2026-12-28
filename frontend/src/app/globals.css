@@ -1,9 +1,123 @@
 @import "tailwindcss";
 
+/* "dark:" classes tab chalein jab <html> par .dark ho */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme ke rang: classes mein bg-surface, text-ink waghera use hote hain */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+/* Din (light) */
+:root {
+  --page: #eef2f7;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --line: #dbe3ee;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --accent: #0284c7;
+  --accent-ink: #0369a1;
+  --accent-soft: #e0f2fe;
+  --gold: #b45309;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  color-scheme: light;
+}
+
+/* Raat (dark) */
+.dark {
+  --page: #0b0f19;
+  --surface: #111827;
+  --surface-2: #1f2937;
+  --line: #273244;
+  --ink: #e5e7eb;
+  --ink-2: #9ca3af;
+  --ink-3: #6b7280;
+  --accent: #0ea5e9;
+  --accent-ink: #7dd3fc;
+  --accent-soft: #082f49;
+  --gold: #fcd34d;
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  color-scheme: dark;
+}
+
 html,
 body {
   height: 100%;
-  background: #0b0f19;
-  color: #e5e7eb;
-  color-scheme: dark; /* scrollbar aur form controls bhi dark */
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* ---------- Animations ---------- */
+@theme {
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-down: slide-down 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-right: slide-in-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-left: slide-in-left 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop-in: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(32px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-32px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+/* Theme badalne par rang aahista badlein */
+body,
+.theme-fade {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+
+/* Theme switch: naya theme button se gol daire mein phailta hai (JS se animate) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Jo log kam motion chahte hain, un ke liye sab animations band */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,6 +1,20 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faBan,
+  faCircleCheck,
+  faCity,
+  faDiagramProject,
+  faFolderTree,
+  faLayerGroup,
+  faMap,
+  faRobot,
+  faRotateRight,
+  faBullseye,
+} from '@fortawesome/free-solid-svg-icons';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { getRepoOverview, ApiError } from '@/lib/api';
 import { FlowDiagram } from './FlowDiagram';
 import { FolderTree } from './FolderTree';
@@ -14,10 +28,26 @@ interface OverviewPanelProps {
   onSelectPath: (path: string) => void; // file ya folder par click → shehar mein dikhao
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  icon,
+  delay,
+  children,
+}: {
+  title: string;
+  icon: IconDefinition;
+  delay: number;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="rounded-xl border border-gray-800 bg-gray-900/70 p-5">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">{title}</h2>
+    <section
+      className="animate-fade-up rounded-xl border border-line bg-surface p-5 shadow-sm"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-3">
+        <FontAwesomeIcon icon={icon} className="mr-2 text-accent" />
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -53,47 +83,56 @@ export function OverviewPanel({ owner, repo, files, onClose, onSelectPath }: Ove
   );
 
   return (
-    <div className="absolute inset-0 z-20 overflow-y-auto bg-gray-950/95 backdrop-blur">
+    <div className="theme-fade absolute inset-0 z-20 animate-fade-in overflow-y-auto bg-page/95 text-ink backdrop-blur">
       <div className="mx-auto max-w-5xl px-6 py-8">
         {/* Header */}
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="mb-6 flex animate-slide-down items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-gray-500">🗺️ Project overview</p>
+            <p className="text-sm text-ink-3">
+              <FontAwesomeIcon icon={faMap} className="mr-2" />
+              Project overview
+            </p>
             <h1 className="text-2xl font-bold">{owner}/{repo}</h1>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setRefreshKey((key) => key + 1)}
               disabled={loading}
-              className="rounded border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:border-sky-500 disabled:opacity-50"
+              className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink-2 transition hover:border-accent disabled:opacity-50"
             >
-              ↻ Regenerate
+              <FontAwesomeIcon icon={faRotateRight} className={`mr-1.5 ${loading ? 'animate-spin' : ''}`} />
+              Regenerate
             </button>
             <button
               onClick={onClose}
-              className="rounded bg-sky-500 px-3 py-1.5 text-sm font-semibold text-gray-950 hover:bg-sky-400"
+              className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-110"
             >
-              🏙️ Back to city
+              <FontAwesomeIcon icon={faCity} className="mr-1.5" />
+              Back to city
             </button>
           </div>
         </div>
 
         {loading && (
           <div className="space-y-4">
-            <p className="text-sky-400">🤖 Reading README, configs and entry files, then mapping the architecture...</p>
+            <p className="text-accent">
+              <FontAwesomeIcon icon={faRobot} className="mr-2 animate-bounce" />
+              Reading README, configs and entry files, then mapping the architecture...
+            </p>
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-32 animate-pulse rounded-xl bg-gray-900" />
+              <div key={i} className="h-32 animate-pulse rounded-xl bg-surface" />
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <div className="rounded-xl border border-red-900 bg-red-950/50 p-5">
-            <p className="text-red-300">{error}</p>
+          <div className="animate-fade-in rounded-xl border border-danger/40 bg-danger-soft p-5">
+            <p className="text-danger">{error}</p>
             <button
               onClick={() => setRefreshKey((key) => key + 1)}
-              className="mt-3 rounded bg-gray-700 px-3 py-1 text-sm hover:bg-gray-600"
+              className="mt-3 rounded border border-line bg-surface px-3 py-1 text-sm transition hover:border-accent"
             >
+              <FontAwesomeIcon icon={faRotateRight} className="mr-1" />
               Try again
             </button>
           </div>
@@ -102,27 +141,33 @@ export function OverviewPanel({ owner, repo, files, onClose, onSelectPath }: Ove
         {!loading && overview && (
           <div className="space-y-5">
             {/* Scope */}
-            <Section title="Scope">
-              <p className="leading-relaxed text-gray-200">{overview.summary}</p>
+            <Section title="Scope" icon={faBullseye} delay={0}>
+              <p className="leading-relaxed">{overview.summary}</p>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div>
-                  <p className="mb-1 text-xs text-gray-500">Why it exists</p>
-                  <p className="text-sm text-gray-300">{overview.purpose}</p>
+                  <p className="mb-1 text-xs text-ink-3">Why it exists</p>
+                  <p className="text-sm text-ink-2">{overview.purpose}</p>
                 </div>
                 <div>
-                  <p className="mb-1 text-xs text-gray-500">Who uses it</p>
-                  <p className="text-sm text-gray-300">{overview.audience}</p>
+                  <p className="mb-1 text-xs text-ink-3">Who uses it</p>
+                  <p className="text-sm text-ink-2">{overview.audience}</p>
                 </div>
                 <div>
-                  <p className="mb-1 text-xs text-gray-500">✅ What it does</p>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-gray-300">
+                  <p className="mb-1 text-xs text-ink-3">
+                    <FontAwesomeIcon icon={faCircleCheck} className="mr-1 text-emerald-500" />
+                    What it does
+                  </p>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
                     {overview.features.map((feature) => <li key={feature}>{feature}</li>)}
                   </ul>
                 </div>
                 {overview.outOfScope.length > 0 && (
                   <div>
-                    <p className="mb-1 text-xs text-gray-500">🚫 Not in scope</p>
-                    <ul className="list-disc space-y-1 pl-5 text-sm text-gray-400">
+                    <p className="mb-1 text-xs text-ink-3">
+                      <FontAwesomeIcon icon={faBan} className="mr-1 text-danger" />
+                      Not in scope
+                    </p>
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-ink-3">
                       {overview.outOfScope.map((item) => <li key={item}>{item}</li>)}
                     </ul>
                   </div>
@@ -131,32 +176,36 @@ export function OverviewPanel({ owner, repo, files, onClose, onSelectPath }: Ove
               {overview.techStack.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {overview.techStack.map((tech) => (
-                    <span key={tech} className="rounded-full bg-sky-950 px-3 py-1 text-xs text-sky-300">{tech}</span>
+                    <span key={tech} className="rounded-full bg-accent-soft px-3 py-1 text-xs text-accent-ink">{tech}</span>
                   ))}
                 </div>
               )}
             </Section>
 
             {/* How it works */}
-            <Section title="How it works">
+            <Section title="How it works" icon={faDiagramProject} delay={80}>
               <FlowDiagram flow={overview.flow} />
             </Section>
 
             {/* Architecture */}
-            <Section title="Architecture">
+            <Section title="Architecture" icon={faLayerGroup} delay={160}>
               <div className="grid gap-3 md:grid-cols-2">
                 {overview.layers.map((layer, index) => (
-                  <div key={layer.name} className="rounded-lg border border-gray-800 bg-gray-950 p-4">
-                    <p className="text-xs text-gray-500">Layer {index + 1}</p>
-                    <h3 className="font-semibold text-gray-100">{layer.name}</h3>
-                    <p className="mt-1 text-sm text-gray-400">{layer.description}</p>
+                  <div
+                    key={layer.name}
+                    className="animate-pop-in rounded-lg border border-line bg-surface-2 p-4 transition hover:-translate-y-0.5 hover:border-accent"
+                    style={{ animationDelay: `${200 + index * 70}ms` }}
+                  >
+                    <p className="text-xs text-ink-3">Layer {index + 1}</p>
+                    <h3 className="font-semibold">{layer.name}</h3>
+                    <p className="mt-1 text-sm text-ink-2">{layer.description}</p>
                     {layer.paths.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1">
                         {layer.paths.map((path) => (
                           <button
                             key={path}
                             onClick={() => onSelectPath(path)}
-                            className="rounded bg-gray-800 px-2 py-0.5 font-mono text-xs text-amber-300 hover:bg-gray-700"
+                            className="rounded bg-surface px-2 py-0.5 font-mono text-xs text-gold transition hover:scale-105"
                           >
                             {path}
                           </button>
@@ -169,11 +218,11 @@ export function OverviewPanel({ owner, repo, files, onClose, onSelectPath }: Ove
             </Section>
 
             {/* Folder structure */}
-            <Section title="Folder structure">
+            <Section title="Folder structure" icon={faFolderTree} delay={240}>
               <FolderTree files={files} notes={folderNotes} onSelectFile={onSelectPath} />
             </Section>
 
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-ink-3">
               {overview.model} · {overview.cached ? 'cached' : 'fresh'}
               {overview.readFiles.length > 0 && ` · read ${overview.readFiles.join(', ')}`}
             </p>

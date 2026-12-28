@@ -3,16 +3,28 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowLeft,
+  faCity,
+  faComments,
+  faMap,
+  faStar,
+  faTriangleExclamation,
+} from '@fortawesome/free-solid-svg-icons';
 import { getRepo, ApiError } from '@/lib/api';
 import { formatSize } from '@/lib/format';
+import { useTheme } from '@/lib/theme';
 import { CityScene } from './CityScene';
 import { FileSummaryPanel } from './FileSummaryPanel';
 import { ChatPanel } from './ChatPanel';
 import { OverviewPanel } from '@/components/overview/OverviewPanel';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import type { RepoCityData, RepoFile } from '@/types';
 
 export function CityView() {
   const { owner, repo } = useParams<{ owner: string; repo: string }>();
+  const theme = useTheme();
 
   const [data, setData] = useState<RepoCityData | null>(null);
   const [error, setError] = useState('');
@@ -40,6 +52,11 @@ export function CityView() {
     return () => controller.abort(); // page chhorne par request cancel
   }, [owner, repo]);
 
+  function closeChat() {
+    setChatOpen(false);
+    setHighlighted([]);
+  }
+
   // Connected file par click → us building ko select karo
   function selectByPath(path: string) {
     const file = data?.files.find((f) => f.path === path);
@@ -59,58 +76,96 @@ export function CityView() {
 
   if (error) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-lg text-red-400">{error}</p>
-        <Link href="/" className="text-sky-400 hover:underline">← Try another repo</Link>
+      <main className="theme-fade flex min-h-screen animate-fade-in flex-col items-center justify-center gap-4 px-6 text-center">
+        <FontAwesomeIcon icon={faTriangleExclamation} className="text-4xl text-danger" />
+        <p className="text-lg text-danger">{error}</p>
+        <Link href="/" className="text-accent hover:underline">
+          <FontAwesomeIcon icon={faArrowLeft} className="mr-1" />
+          Try another repo
+        </Link>
       </main>
     );
   }
 
   if (!data) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-700 border-t-sky-400" />
-        <p className="text-gray-400">Building {owner}/{repo}...</p>
+      <main className="theme-fade flex min-h-screen animate-fade-in flex-col items-center justify-center gap-4">
+        <FontAwesomeIcon icon={faCity} className="animate-bounce text-5xl text-accent" />
+        <p className="text-ink-2">Building {owner}/{repo}...</p>
+        <div className="h-1 w-48 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-full w-1/3 animate-[fade-in_1s_ease-in-out_infinite_alternate] rounded-full bg-accent" />
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden">
-      <CityScene
-        files={data.files}
-        selectedPath={selected?.path ?? null}
-        highlightedPaths={highlighted}
-        onHover={setHovered}
-        onSelect={setSelected}
-      />
+    <main className="relative h-screen w-screen overflow-hidden bg-page">
+      <div className="absolute inset-0 animate-fade-in">
+        <CityScene
+          files={data.files}
+          theme={theme}
+          selectedPath={selected?.path ?? null}
+          highlightedPaths={highlighted}
+          onHover={setHovered}
+          onSelect={setSelected}
+        />
+      </div>
 
-      {/* Top bar */}
-      <div className="pointer-events-none absolute left-0 top-0 z-10 p-4">
-        <div className="pointer-events-auto rounded-lg bg-gray-900/80 px-4 py-2 backdrop-blur">
-          <Link href="/" className="text-sm text-gray-400 hover:text-sky-400">← RepoCity</Link>
-          <h1 className="text-lg font-semibold">{data.owner}/{data.name}</h1>
-          <p className="text-xs text-gray-400">
-            {data.fileCount} files · ⭐ {data.stars.toLocaleString()} · {data.cached ? 'cached' : 'fresh'}
-          </p>
-          <div className="mt-2 flex gap-2">
-            {!chatOpen && (
-              <button
-                onClick={() => setChatOpen(true)}
-                className="rounded bg-sky-500 px-3 py-1 text-xs font-semibold text-gray-950 hover:bg-sky-400"
-              >
-                💬 Ask the repo
-              </button>
-            )}
+      {/* Header bar */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 p-3">
+        <div className="pointer-events-auto flex animate-slide-down items-center justify-between gap-4 rounded-xl border border-line bg-surface/80 px-4 py-2 text-ink shadow-lg backdrop-blur">
+          {/* Left: logo + repo */}
+          <div className="flex min-w-0 items-center gap-4">
+            <Link href="/" className="group flex shrink-0 items-center gap-2 font-bold" title="Back to home">
+              <FontAwesomeIcon icon={faArrowLeft} className="text-sm text-ink-3 transition group-hover:-translate-x-0.5 group-hover:text-accent" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
+                <FontAwesomeIcon icon={faCity} />
+              </span>
+              <span className="hidden sm:inline">
+                Repo<span className="text-accent">City</span>
+              </span>
+            </Link>
+
+            <span className="h-6 w-px shrink-0 bg-line" aria-hidden="true" />
+
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold">
+                <span className="text-ink-2">{data.owner}/</span>
+                {data.name}
+              </h1>
+              <p className="text-xs text-ink-3">
+                {data.fileCount} files · <FontAwesomeIcon icon={faStar} className="text-amber-400" />{' '}
+                {data.stars.toLocaleString()} · {data.cached ? 'cached' : 'fresh'}
+              </p>
+            </div>
+          </div>
+
+          {/* Right: actions */}
+          <nav className="flex shrink-0 items-center gap-2">
+            <button
+              onClick={() => (chatOpen ? closeChat() : setChatOpen(true))}
+              aria-pressed={chatOpen}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                chatOpen
+                  ? 'bg-accent-soft text-accent-ink ring-1 ring-accent'
+                  : 'bg-accent text-white hover:brightness-110'
+              }`}
+            >
+              <FontAwesomeIcon icon={faComments} className="mr-1.5" />
+              Ask the repo
+            </button>
             <button
               onClick={() => setOverviewOpen(true)}
-              className="rounded border border-sky-500 px-3 py-1 text-xs font-semibold text-sky-300 hover:bg-sky-950"
+              className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-accent hover:text-accent-ink"
             >
-              🗺️ Overview
+              <FontAwesomeIcon icon={faMap} className="mr-1.5" />
+              Overview
             </button>
-          </div>
+            <ThemeToggle />
+          </nav>
         </div>
-      </div>
+      </header>
 
       {/* Project overview: scope, diagram, architecture, folders */}
       {overviewOpen && (
@@ -129,10 +184,7 @@ export function CityView() {
           owner={data.owner}
           repo={data.name}
           selectedPath={selected?.path ?? null}
-          onClose={() => {
-            setChatOpen(false);
-            setHighlighted([]);
-          }}
+          onClose={closeChat}
           onHighlight={setHighlighted}
           onSelectPath={selectByPath}
         />
@@ -140,9 +192,12 @@ export function CityView() {
 
       {/* Hover tooltip */}
       {hovered && (
-        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-gray-900/90 px-4 py-2 text-sm backdrop-blur">
+        <div
+          key={hovered.path}
+          className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 animate-fade-in rounded-lg border border-line bg-surface/90 px-4 py-2 text-sm text-ink shadow-lg backdrop-blur"
+        >
           <p className="font-mono">{hovered.path}</p>
-          <p className="text-xs text-gray-400">{hovered.language} · {formatSize(hovered.size)}</p>
+          <p className="text-xs text-ink-2">{hovered.language} · {formatSize(hovered.size)}</p>
         </div>
       )}
 
