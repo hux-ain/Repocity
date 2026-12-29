@@ -16,6 +16,9 @@ const envSchema = z.object({
   GITHUB_CLIENT_SECRET: z.string().optional(),
   FRONTEND_URL: z.url('FRONTEND_URL must be a full URL').default('http://localhost:3000'),
   GITHUB_CALLBACK_URL: z.url('GITHUB_CALLBACK_URL must be a full URL').optional(),
+
+  // Bina login ke har din kitne AI chat sawal muft (sirf jab GitHub login on ho)
+  GUEST_FREE_QUESTIONS: z.coerce.number().int().min(0).max(100).default(3),
 });
 
 const parsed = envSchema.safeParse(process.env);

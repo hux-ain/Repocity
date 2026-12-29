@@ -7,8 +7,6 @@ import { faArrowRight, faCircleExclamation } from '@fortawesome/free-solid-svg-i
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { parseRepoInput } from '@/lib/parseRepoInput';
 
-const EXAMPLES = ['laravel/laravel', 'expressjs/express', 'hux-ain/muhammad-ul-hussain'];
-
 export function RepoSearch() {
   const router = useRouter();
   const [input, setInput] = useState('');
@@ -46,7 +44,7 @@ export function RepoSearch() {
               setInput(event.target.value);
               if (error) setError('');
             }}
-            placeholder="laravel/laravel or https://github.com/..."
+            placeholder="owner/repo or https://github.com/owner/repo"
             aria-label="GitHub repository"
             aria-describedby="repo-search-error"
             className="w-full rounded-lg border border-line bg-surface py-3 pl-11 pr-4 text-ink outline-none transition placeholder:text-ink-3 focus:border-accent focus:ring-2 focus:ring-accent/30"
@@ -69,20 +67,6 @@ export function RepoSearch() {
           </span>
         )}
       </p>
-
-      <div className="mt-3 flex flex-wrap justify-center gap-2 text-sm">
-        <span className="text-ink-3">Try:</span>
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => openCity(example)}
-            className="rounded-full border border-line px-3 py-1 text-ink-2 transition hover:border-accent hover:text-accent"
-          >
-            {example}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

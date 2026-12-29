@@ -36,6 +36,7 @@ export interface ApiResponse<T> {
   success: boolean;
   data?: T;
   message?: string;
+  code?: string;
 }
 
 export interface ChatMessage {
@@ -48,6 +49,7 @@ export interface ChatReply {
   relatedFiles: string[];
   readFiles: string[]; // jo files AI ne khud padhin
   model: string;
+  guestQuestionsLeft: number | null; // guest ke aaj ke bache sawal (login ho to null)
 }
 
 export interface RepoOverview {
@@ -80,6 +82,8 @@ export interface AuthUser {
 export interface MeResponse {
   user: AuthUser | null;
   loginEnabled: boolean;
+  guestQuestionLimit: number | null;
+  guestQuestionsLeft: number | null;
 }
 
 export interface RecentRepo {
@@ -98,4 +102,15 @@ export interface SavedChatMessage {
   relatedFiles: string[];
   readFiles: string[];
   createdAt: string;
+}
+
+export interface UserRepo {
+  owner: string;
+  name: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  fork: boolean;
+  archived: boolean;
+  pushedAt: string | null;
 }

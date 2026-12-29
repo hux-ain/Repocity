@@ -7,12 +7,13 @@ import {
   faArrowRight,
   faBookOpen,
   faComments,
+  faLock,
   faPaperPlane,
   faRobot,
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { clearChatHistory, getChatHistory, sendChatMessage, ApiError } from '@/lib/api';
+import { clearChatHistory, getChatHistory, sendChatMessage, ApiError, GUEST_LIMIT_CODE } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ChatMessage } from '@/types';
 
@@ -40,7 +41,18 @@ const SUGGESTIONS = [
 const MAX_INPUT_HEIGHT = 160; // is se lamba ho to andar scroll
 
 export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onSelectPath }: ChatPanelProps) {
-  const { user, loading: authLoading, loginEnabled, login } = useAuth();
+  const {
+    user,
+    loading: authLoading,
+    loginEnabled,
+    login,
+    guestQuestionLimit,
+    guestQuestionsLeft,
+    setGuestQuestionsLeft,
+  } = useAuth();
+  // Guest ke muft sawal khatam = input ki jagah login ka card
+  const isGuestLimited = !user && guestQuestionLimit !== null;
+  const guestOutOfQuestions = isGuestLimited && guestQuestionsLeft === 0;
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -117,7 +129,7 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
       setInputError('Type a question first');
       return;
     }
-    if (loading || historyLoading) return;
+    if (loading || historyLoading || guestOutOfQuestions) return;
 
     // Sirf asli baatein history mein jayein (errors nahi)
     const history: ChatMessage[] = entries
@@ -139,8 +151,17 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
         { role: 'assistant', content: reply.answer, relatedFiles: reply.relatedFiles, readFiles: reply.readFiles },
       ]);
       onHighlight(reply.relatedFiles); // jawab wali buildings chamkao
+      if (reply.guestQuestionsLeft !== null) setGuestQuestionsLeft(reply.guestQuestionsLeft);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
+
+      // Muft sawal khatam: sawal wapas box mein, aur login ka card dikhao
+      if (err instanceof ApiError && err.code === GUEST_LIMIT_CODE) {
+        setEntries((current) => current.slice(0, -1));
+        setInput(message);
+        setGuestQuestionsLeft(0);
+        return;
+      }
       setEntries((current) => [
         ...current,
         {
@@ -244,7 +265,7 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
                 className="mt-4 w-full animate-fade-up rounded-lg border border-dashed border-line px-3 py-2 text-left text-xs text-ink-3 transition hover:border-accent hover:text-ink [animation-delay:200ms]"
               >
                 <FontAwesomeIcon icon={faGithub} className="mr-2" />
-                Login with GitHub to save this chat and get a higher AI limit
+                Login with GitHub to save this chat and keep asking after the free questions
               </button>
             )}
           </div>
@@ -295,7 +316,26 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
         )}
       </div>
 
-      {/* Input: lambi baat khud agli line par jati hai */}
+      {/* Guest ke sawal khatam: login ka card */}
+      {guestOutOfQuestions ? (
+        <div className="animate-fade-up border-t border-line p-4 text-sm">
+          <p className="font-semibold">
+            <FontAwesomeIcon icon={faLock} className="mr-2 text-accent" />
+            You have used your {guestQuestionLimit} free questions for today
+          </p>
+          <p className="mt-1 text-xs text-ink-3">
+            Login with GitHub to keep asking. Your chats will be saved too. We only read your public profile.
+          </p>
+          <button
+            onClick={() => login()}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 font-medium text-white transition hover:brightness-110"
+          >
+            <FontAwesomeIcon icon={faGithub} />
+            Login with GitHub
+          </button>
+        </div>
+      ) : (
+      /* Input: lambi baat khud agli line par jati hai */
       <form onSubmit={handleSubmit} className="border-t border-line p-3">
         <div className="flex items-end gap-2">
           <textarea
@@ -323,9 +363,20 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
           </button>
         </div>
         <p id="chat-input-error" aria-live="polite" className="mt-1 min-h-4 text-xs text-danger">
-          {inputError || <span className="text-ink-3">Enter to send · Shift + Enter for a new line</span>}
+          {inputError ||
+            (isGuestLimited && guestQuestionsLeft !== null ? (
+              <span className="text-ink-3">
+                {guestQuestionsLeft} of {guestQuestionLimit} free questions left today ·{' '}
+                <button type="button" onClick={() => login()} className="text-accent hover:underline">
+                  Login for more
+                </button>
+              </span>
+            ) : (
+              <span className="text-ink-3">Enter to send · Shift + Enter for a new line</span>
+            ))}
         </p>
       </form>
+      )}
     </aside>
   );
 }

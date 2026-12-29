@@ -2,6 +2,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCity, faComments, faMap, faRobot } from '@fortawesome/free-solid-svg-icons';
 import { RepoSearch } from '@/components/home/RepoSearch';
 import { RecentCities } from '@/components/home/RecentCities';
+import { MyRepos } from '@/components/home/MyRepos';
+import { ConnectGitHubBanner } from '@/components/home/ConnectGitHubBanner';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/auth/UserMenu';
 
@@ -39,6 +41,8 @@ export default function HomePage() {
           <RepoSearch />
         </div>
 
+        <ConnectGitHubBanner />
+        <MyRepos />
         <RecentCities />
 
         <div className="mt-12 grid gap-3 text-left sm:grid-cols-2">

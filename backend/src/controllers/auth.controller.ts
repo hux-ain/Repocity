@@ -13,6 +13,7 @@ import {
   sanitizeReturnTo,
   upsertUser,
 } from '../services/auth.service';
+import { getGuestLimit, getGuestQuestionsLeft, isGuestQuotaActive } from '../services/guestQuota.service';
 import {
   OAUTH_RETURN_COOKIE,
   OAUTH_STATE_COOKIE,
@@ -59,7 +60,9 @@ export async function githubCallback(req: Request, res: Response): Promise<void>
   const query = callbackQuerySchema.safeParse(req.query);
 
   if (query.success && query.data.error === 'access_denied') {
-    redirectToFrontend(res, returnTo, 'cancelled'); // user ne GitHub par "Cancel" dabaya
+    // user ne GitHub par "Cancel" dabaya: wapas login page (wahin se dobara ya guest chun sakta hai)
+    const loginPath = returnTo === '/' ? '/login' : `/login?returnTo=${encodeURIComponent(returnTo)}`;
+    redirectToFrontend(res, loginPath, 'cancelled');
     return;
   }
 
@@ -79,7 +82,7 @@ export async function githubCallback(req: Request, res: Response): Promise<void>
   if (problem || !code) {
     console.warn(`⚠️  GitHub login rejected: ${problem}`);
     console.warn(`    host: ${req.get('host')}, cookies received: ${Object.keys(req.cookies ?? {}).join(', ') || 'none'}`);
-    redirectToFrontend(res, '/', 'failed');
+    redirectToFrontend(res, '/login', 'failed');
     return;
   }
 
@@ -96,15 +99,23 @@ export async function githubCallback(req: Request, res: Response): Promise<void>
     redirectToFrontend(res, returnTo);
   } catch (error) {
     console.error('❌ GitHub login failed:', error instanceof Error ? error.message : error);
-    redirectToFrontend(res, '/', 'failed');
+    redirectToFrontend(res, '/login', 'failed');
   }
 }
 
 // GET /api/auth/me
-export function getMe(req: Request, res: Response): void {
+export async function getMe(req: Request, res: Response): Promise<void> {
+  const showGuestQuota = !req.user && isGuestQuotaActive();
+
   res.json({
     success: true,
-    data: { user: req.user ?? null, loginEnabled: isGitHubLoginEnabled },
+    data: {
+      user: req.user ?? null,
+      loginEnabled: isGitHubLoginEnabled,
+      // Guest ke aaj ke muft sawal (login ho to null = koi ginti nahi)
+      guestQuestionLimit: showGuestQuota ? getGuestLimit() : null,
+      guestQuestionsLeft: showGuestQuota ? await getGuestQuestionsLeft(req.ip) : null,
+    },
   });
 }
 

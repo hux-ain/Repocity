@@ -2,13 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { forgetGuest } from '@/lib/guest';
+import { getLoginPageUrl } from '@/lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faRightFromBracket, faUser } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '@/lib/auth';
 
 export function UserMenu({ className = '' }: { className?: string }) {
-  const { user, loading, loginEnabled, login, logout } = useAuth();
+  const { user, loading, loginEnabled, logout } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -40,22 +46,24 @@ export function UserMenu({ className = '' }: { className?: string }) {
 
   if (!user) {
     return (
-      <button
-        onClick={() => login()}
+      <Link
+        href={getLoginPageUrl(pathname)}
         className={`flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink transition hover:border-accent hover:text-accent ${className}`}
       >
         <FontAwesomeIcon icon={faGithub} className="text-base" />
         <span className="hidden sm:inline">Login with GitHub</span>
         <span className="sm:hidden">Login</span>
-      </button>
+      </Link>
     );
   }
 
   async function handleLogout() {
     setLoggingOut(true);
     await logout();
-    setLoggingOut(false);
+    forgetGuest();
     setOpen(false);
+    router.replace('/login'); // logout ke baad wapas login page
+
   }
 
   return (

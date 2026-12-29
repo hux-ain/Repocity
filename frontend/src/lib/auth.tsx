@@ -8,6 +8,9 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   loginEnabled: boolean;
+  guestQuestionLimit: number | null; // null = koi pabandi nahi (login ho, ya login band ho)
+  guestQuestionsLeft: number | null;
+  setGuestQuestionsLeft: (left: number | null) => void;
   login: (returnTo?: string) => void;
   logout: () => Promise<void>;
 }
@@ -18,6 +21,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [loginEnabled, setLoginEnabled] = useState(false);
+  const [guestQuestionLimit, setGuestQuestionLimit] = useState<number | null>(null);
+  const [guestQuestionsLeft, setGuestQuestionsLeft] = useState<number | null>(null);
 
   // Page khulte hi poochho: "main kaun hun?"
   useEffect(() => {
@@ -27,6 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((me) => {
         setUser(me.user);
         setLoginEnabled(me.loginEnabled);
+        setGuestQuestionLimit(me.guestQuestionLimit);
+        setGuestQuestionsLeft(me.guestQuestionsLeft);
       })
       .catch(() => {
         // Backend band ho to bhi app chale, bas guest ki tarah
@@ -49,12 +56,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await logoutRequest();
     } finally {
       setUser(null);
+      // Guest ban gaye: aaj ke bache sawal dobara poochho
+      getMe()
+        .then((me) => {
+          setGuestQuestionLimit(me.guestQuestionLimit);
+          setGuestQuestionsLeft(me.guestQuestionsLeft);
+        })
+        .catch(() => undefined);
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, loginEnabled, login, logout }),
-    [user, loading, loginEnabled, login, logout]
+    () => ({
+      user,
+      loading,
+      loginEnabled,
+      guestQuestionLimit,
+      guestQuestionsLeft,
+      setGuestQuestionsLeft,
+      login,
+      logout,
+    }),
+    [user, loading, loginEnabled, guestQuestionLimit, guestQuestionsLeft, login, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

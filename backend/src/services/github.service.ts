@@ -105,3 +105,49 @@ export async function getFileContent(owner: string, repo: string, sha: string): 
   );
   return response.text();
 }
+/* ---------- User ki public repos (login ke baad home page par) ---------- */
+
+interface GitHubUserRepoResponse {
+  name: string;
+  owner: { login: string };
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  fork: boolean;
+  private: boolean;
+  archived: boolean;
+  pushed_at: string | null;
+}
+
+export interface UserRepo {
+  owner: string;
+  name: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  fork: boolean;
+  archived: boolean;
+  pushedAt: string | null;
+}
+
+const MAX_USER_REPOS = 100;
+
+// Sirf public repos (yeh endpoint private repos deta hi nahi), sab se nayi pehle
+export async function getUserPublicRepos(username: string): Promise<UserRepo[]> {
+  const data = await githubFetch<GitHubUserRepoResponse[]>(
+    `/users/${encodeURIComponent(username)}/repos?type=owner&sort=pushed&per_page=${MAX_USER_REPOS}`
+  );
+
+  return data
+    .filter((repo) => !repo.private)
+    .map((repo) => ({
+      owner: repo.owner.login,
+      name: repo.name,
+      description: repo.description,
+      language: repo.language,
+      stars: repo.stargazers_count,
+      fork: repo.fork,
+      archived: repo.archived,
+      pushedAt: repo.pushed_at,
+    }));
+}

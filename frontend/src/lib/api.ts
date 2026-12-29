@@ -8,6 +8,7 @@ import type {
   RepoCityData,
   RepoOverview,
   SavedChatMessage,
+  UserRepo,
 } from '@/types';
 
 // Requests isi website par jati hain (/api/...). Next.js unhe backend tak pohanchata hai
@@ -16,13 +17,17 @@ const API_URL = '';
 
 export class ApiError extends Error {
   status: number;
+  code?: string; // jaise GUEST_LIMIT
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = code;
   }
 }
+
+export const GUEST_LIMIT_CODE = 'GUEST_LIMIT';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -42,7 +47,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (!response.ok || !body?.success || body.data === undefined) {
-    throw new ApiError(body?.message ?? `Request failed (${response.status})`, response.status);
+    throw new ApiError(body?.message ?? `Request failed (${response.status})`, response.status, body?.code);
   }
 
   return body.data;
@@ -113,4 +118,14 @@ export function getChatHistory(owner: string, repo: string, signal?: AbortSignal
 
 export function clearChatHistory(owner: string, repo: string): Promise<{ deleted: number }> {
   return request<{ deleted: number }>(`${repoPath(owner, repo)}/chat/history`, { method: 'DELETE' });
+}
+
+// Login wale user ki apni public GitHub repos
+export function getMyRepos(refresh = false, signal?: AbortSignal): Promise<UserRepo[]> {
+  return request<UserRepo[]>(`/api/me/repos${refresh ? '?refresh=true' : ''}`, { signal });
+}
+
+// Login page ka link (wapas usi page par aane ke liye)
+export function getLoginPageUrl(returnTo: string): string {
+  return returnTo && returnTo !== '/' ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login';
 }

@@ -79,3 +79,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_messages_user_repo ON chat_messages(user_id, repo_id, id);
+
+-- Guest (bina login) ke muft AI sawal, har din ki ginti.
+-- Asli IP save nahi hoti, sirf us ka hash.
+CREATE TABLE IF NOT EXISTS guest_ai_usage (
+  key_hash  CHAR(64) NOT NULL,
+  day       DATE NOT NULL DEFAULT CURRENT_DATE,
+  used      INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (key_hash, day)
+);
