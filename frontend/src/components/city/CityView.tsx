@@ -129,13 +129,13 @@ export function CityView() {
       </div>
 
       {/* Header bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 p-3">
-        <div className="pointer-events-auto flex animate-slide-down items-center justify-between gap-4 rounded-xl border border-line bg-surface/80 px-4 py-2 text-ink shadow-lg backdrop-blur">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 p-2 sm:p-3">
+        <div className="pointer-events-auto flex animate-slide-down items-center justify-between gap-2 rounded-xl border border-line bg-surface/80 px-2.5 py-2 text-ink shadow-lg backdrop-blur sm:gap-4 sm:px-4">
           {/* Left: logo + repo */}
-          <div className="flex min-w-0 items-center gap-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <Link href="/" className="group flex shrink-0 items-center gap-2 font-bold" title="Back to home">
               <FontAwesomeIcon icon={faArrowLeft} className="text-sm text-ink-3 transition group-hover:-translate-x-0.5 group-hover:text-accent" />
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
+              <span className="hidden h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent-ink sm:flex">
                 <FontAwesomeIcon icon={faCity} />
               </span>
               <span className="hidden sm:inline">
@@ -143,40 +143,45 @@ export function CityView() {
               </span>
             </Link>
 
-            <span className="h-6 w-px shrink-0 bg-line" aria-hidden="true" />
+            <span className="hidden h-6 w-px shrink-0 bg-line sm:block" aria-hidden="true" />
 
             <div className="min-w-0">
               <h1 className="truncate text-sm font-semibold">
-                <span className="text-ink-2">{data.owner}/</span>
+                <span className="hidden text-ink-2 sm:inline">{data.owner}/</span>
                 {data.name}
               </h1>
-              <p className="text-xs text-ink-3">
+              <p className="truncate whitespace-nowrap text-xs text-ink-3">
                 {data.fileCount} files · <FontAwesomeIcon icon={faStar} className="text-amber-400" />{' '}
-                {data.stars.toLocaleString()} · {data.cached ? 'cached' : 'fresh'}
+                {data.stars.toLocaleString()}
+                <span className="hidden sm:inline"> · {data.cached ? 'cached' : 'fresh'}</span>
               </p>
             </div>
           </div>
 
           {/* Right: actions */}
-          <nav className="flex shrink-0 items-center gap-2">
+          <nav className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => (chatOpen ? closeChat() : setChatOpen(true))}
               aria-pressed={chatOpen}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              aria-label="Ask the repo"
+              title="Ask the repo"
+              className={`flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition sm:px-3 ${
                 chatOpen
                   ? 'bg-accent-soft text-accent-ink ring-1 ring-accent'
                   : 'bg-accent text-white hover:brightness-110'
               }`}
             >
-              <FontAwesomeIcon icon={faComments} className="mr-1.5" />
-              Ask the repo
+              <FontAwesomeIcon icon={faComments} />
+              <span className="ml-1.5 hidden sm:inline">Ask the repo</span>
             </button>
             <button
               onClick={() => setOverviewOpen(true)}
-              className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-accent hover:text-accent-ink"
+              aria-label="Overview"
+              title="Overview"
+              className="flex h-9 min-w-9 items-center justify-center rounded-lg border border-line px-2.5 text-xs font-semibold text-ink-2 transition hover:border-accent hover:text-accent-ink sm:px-3"
             >
-              <FontAwesomeIcon icon={faMap} className="mr-1.5" />
-              Overview
+              <FontAwesomeIcon icon={faMap} />
+              <span className="ml-1.5 hidden sm:inline">Overview</span>
             </button>
             <ThemeToggle />
             <UserMenu />

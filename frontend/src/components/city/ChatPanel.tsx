@@ -189,7 +189,7 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
   }
 
   return (
-    <aside className="absolute bottom-4 left-3 top-20 z-10 flex w-96 animate-slide-in-left flex-col rounded-xl border border-line bg-surface/90 text-ink shadow-2xl backdrop-blur">
+    <aside className="absolute inset-x-2 bottom-2 z-10 flex h-[62dvh] animate-fade-up flex-col rounded-xl border border-line bg-surface/95 text-ink shadow-2xl backdrop-blur sm:inset-x-auto sm:bottom-4 sm:left-3 sm:top-20 sm:h-auto sm:w-96 sm:animate-slide-in-left sm:bg-surface/90">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
@@ -351,7 +351,7 @@ export function ChatPanel({ owner, repo, selectedPath, onClose, onHighlight, onS
             placeholder="e.g. Where is routing handled?"
             aria-label="Your question"
             aria-describedby="chat-input-error"
-            className="flex-1 resize-none overflow-y-auto rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm leading-5 text-ink outline-none transition placeholder:text-ink-3 focus:border-accent"
+            className="flex-1 resize-none overflow-y-auto rounded-lg border border-line bg-surface-2 px-3 py-2 text-base leading-5 text-ink outline-none sm:text-sm transition placeholder:text-ink-3 focus:border-accent"
           />
           <button
             type="submit"

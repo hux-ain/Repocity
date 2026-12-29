@@ -68,20 +68,20 @@ export function LoginCard() {
 
         <ul className="mt-6 space-y-2 text-left text-sm text-ink-2">
           {BENEFITS.map((benefit, index) => (
-            <li key={benefit} className="animate-fade-up" style={{ animationDelay: `${100 + index * 70}ms` }}>
-              <FontAwesomeIcon icon={faCheck} className="mr-2 w-3 text-accent" />
-              {benefit}
+            <li key={benefit} className="flex animate-fade-up gap-2" style={{ animationDelay: `${100 + index * 70}ms` }}>
+              <FontAwesomeIcon icon={faCheck} className="mt-1 w-3 shrink-0 text-accent" />
+              <span>{benefit}</span>
             </li>
           ))}
         </ul>
 
         {/* Kis raste se kya milta hai */}
-        <div className="mt-6 flex items-center justify-center gap-2 text-xs">
-          <span className="rounded-full bg-accent-soft px-2.5 py-1 font-medium text-accent-ink">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 font-medium text-accent-ink">
             <FontAwesomeIcon icon={faCheck} className="mr-1" />
             Public repos
           </span>
-          <span className="rounded-full border border-line px-2.5 py-1 text-ink-3">
+          <span className="whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-ink-3">
             <FontAwesomeIcon icon={faClock} className="mr-1" />
             Private repos · coming soon
           </span>

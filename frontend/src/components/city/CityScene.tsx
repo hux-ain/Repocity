@@ -77,15 +77,27 @@ export function CityScene({ files, theme, selectedPath, highlightedPaths, onHove
   // Shehar dheere dheere ghoomta hai, user haath lagaye to ruk jata hai
   const [autoRotate, setAutoRotate] = useState(true);
 
+  // Phone (lambi, patli screen) par camera thoda peeche, taake poora shehar nazar aaye
+  const [zoomOut] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < window.innerHeight
+      ? Math.min(window.innerHeight / window.innerWidth, 1.9)
+      : 1
+  );
+
   return (
     <Canvas
       shadows="percentage"
       dpr={[1, 2]}
-      camera={{ position: [size * 0.75, size * 0.55, size * 0.75], fov: 45, near: 0.1, far: size * 30 }}
+      camera={{
+        position: [size * 0.75 * zoomOut, size * 0.55 * zoomOut, size * 0.75 * zoomOut],
+        fov: 45,
+        near: 0.1,
+        far: size * 30,
+      }}
       onPointerMissed={() => onSelect(null)} // khali jagah click = selection hatao
     >
       <color attach="background" args={[colors.sky]} />
-      <fog attach="fog" args={[colors.sky, size * 1.3, size * (isNight ? 3.5 : 4.5)]} />
+      <fog attach="fog" args={[colors.sky, size * 1.3 * zoomOut, size * (isNight ? 3.5 : 4.5) * zoomOut]} />
 
       {isNight ? (
         <>

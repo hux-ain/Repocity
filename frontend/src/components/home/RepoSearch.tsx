@@ -31,7 +31,7 @@ export function RepoSearch() {
 
   return (
     <div className="mt-8">
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <FontAwesomeIcon
             icon={faGithub}
@@ -52,7 +52,7 @@ export function RepoSearch() {
         </div>
         <button
           type="submit"
-          className="group flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition hover:brightness-110"
+          className="group flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-white transition hover:brightness-110"
         >
           Build city
           <FontAwesomeIcon icon={faArrowRight} className="transition group-hover:translate-x-0.5" />

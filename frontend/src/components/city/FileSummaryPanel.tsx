@@ -46,7 +46,7 @@ export function FileSummaryPanel({ owner, repo, file, onClose, onSelectPath }: F
   return (
     <aside
       key={file.path}
-      className="absolute bottom-4 right-3 top-20 z-10 w-96 animate-slide-in-right overflow-y-auto rounded-xl border border-line bg-surface/90 p-5 text-ink shadow-2xl backdrop-blur"
+      className="absolute inset-x-2 bottom-2 z-[15] max-h-[55dvh] animate-fade-up overflow-y-auto rounded-xl border border-line bg-surface/95 p-4 text-ink shadow-2xl backdrop-blur sm:inset-x-auto sm:bottom-4 sm:right-3 sm:top-20 sm:z-10 sm:max-h-none sm:w-96 sm:animate-slide-in-right sm:bg-surface/90 sm:p-5"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">

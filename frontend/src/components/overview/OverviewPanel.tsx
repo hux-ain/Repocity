@@ -86,31 +86,35 @@ export function OverviewPanel({ owner, repo, files, onClose, onSelectPath }: Ove
 
   return (
     <div className="theme-fade absolute inset-0 z-20 animate-fade-in overflow-y-auto bg-page/95 text-ink backdrop-blur">
-      <div className="mx-auto max-w-5xl px-6 py-8">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Header */}
-        <div className="mb-6 flex animate-slide-down items-start justify-between gap-4">
-          <div>
+        <div className="mb-6 flex animate-slide-down items-start justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
             <p className="text-sm text-ink-3">
               <FontAwesomeIcon icon={faMap} className="mr-2" />
               Project overview
             </p>
-            <h1 className="text-2xl font-bold">{owner}/{repo}</h1>
+            <h1 className="break-words text-xl font-bold sm:text-2xl">{owner}/{repo}</h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             <button
               onClick={() => setRefreshKey((key) => key + 1)}
               disabled={loading}
-              className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink-2 transition hover:border-accent disabled:opacity-50"
+              aria-label="Regenerate overview"
+              title="Regenerate"
+              className="flex h-9 min-w-9 items-center justify-center rounded-lg border border-line bg-surface px-2.5 text-sm text-ink-2 transition hover:border-accent disabled:opacity-50 sm:px-3"
             >
-              <FontAwesomeIcon icon={faRotateRight} className={`mr-1.5 ${loading ? 'animate-spin' : ''}`} />
-              Regenerate
+              <FontAwesomeIcon icon={faRotateRight} className={loading ? 'animate-spin' : ''} />
+              <span className="ml-1.5 hidden sm:inline">Regenerate</span>
             </button>
             <button
               onClick={onClose}
-              className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-110"
+              aria-label="Back to city"
+              title="Back to city"
+              className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-accent px-2.5 text-sm font-semibold text-white transition hover:brightness-110 sm:px-3"
             >
-              <FontAwesomeIcon icon={faCity} className="mr-1.5" />
-              Back to city
+              <FontAwesomeIcon icon={faCity} />
+              <span className="ml-1.5 hidden sm:inline">Back to city</span>
             </button>
           </div>
         </div>
