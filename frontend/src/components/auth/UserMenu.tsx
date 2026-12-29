@@ -3,18 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { forgetGuest } from '@/lib/guest';
 import { getLoginPageUrl } from '@/lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { faRightFromBracket, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faDoorOpen, faRightFromBracket, faUser, faUserSecret } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '@/lib/auth';
 
 export function UserMenu({ className = '' }: { className?: string }) {
-  const { user, loading, loginEnabled, logout } = useAuth();
+  const { user, loading, loginEnabled, logout, guestRepoLimit, guestRepos, guestQuestionLimit, guestQuestionsLeft } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -44,16 +43,60 @@ export function UserMenu({ className = '' }: { className?: string }) {
 
   if (!loginEnabled) return null; // server par login set nahi hai
 
+  // Guest: chhota menu (login karo, ya guest mode se bahar niklo)
   if (!user) {
     return (
-      <Link
-        href={getLoginPageUrl(pathname)}
-        className={`flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink transition hover:border-accent hover:text-accent ${className}`}
-      >
-        <FontAwesomeIcon icon={faGithub} className="text-base" />
-        <span className="hidden sm:inline">Login with GitHub</span>
-        <span className="sm:hidden">Login</span>
-      </Link>
+      <div ref={menuRef} className={`relative ${className}`}>
+        <button
+          onClick={() => setOpen((value) => !value)}
+          aria-label="Guest menu"
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className="flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
+        >
+          <FontAwesomeIcon icon={faUserSecret} />
+          <span className="hidden sm:inline">Guest</span>
+        </button>
+
+        {open && (
+          <div
+            role="menu"
+            className="absolute right-0 top-11 z-30 w-64 origin-top-right animate-pop-in rounded-xl border border-line bg-surface p-2 text-ink shadow-xl"
+          >
+            <div className="border-b border-line px-2 pb-2">
+              <p className="text-sm font-semibold">You are exploring as a guest</p>
+              {guestRepoLimit !== null && (
+                <p className="mt-1 text-xs text-ink-3">
+                  Repos today: {Math.min(guestRepos.length, guestRepoLimit)} of {guestRepoLimit}
+                  {guestQuestionLimit !== null && guestQuestionsLeft !== null &&
+                    ` · AI questions left: ${guestQuestionsLeft} of ${guestQuestionLimit}`}
+                </p>
+              )}
+            </div>
+            <Link
+              role="menuitem"
+              href={getLoginPageUrl(pathname)}
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-ink transition hover:bg-accent-soft hover:text-accent-ink"
+            >
+              <FontAwesomeIcon icon={faGithub} />
+              Login with GitHub
+            </Link>
+            <button
+              role="menuitem"
+              onClick={() => {
+                forgetGuest();
+                setOpen(false);
+                window.location.assign('/login');
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-ink-2 transition hover:bg-danger-soft hover:text-danger"
+            >
+              <FontAwesomeIcon icon={faDoorOpen} />
+              Exit guest mode
+            </button>
+          </div>
+        )}
+      </div>
     );
   }
 
@@ -62,7 +105,7 @@ export function UserMenu({ className = '' }: { className?: string }) {
     await logout();
     forgetGuest();
     setOpen(false);
-    router.replace('/login'); // logout ke baad wapas login page
+    window.location.assign('/login'); // poora reload: purani state saaf, 3D scene aaram se band
 
   }
 

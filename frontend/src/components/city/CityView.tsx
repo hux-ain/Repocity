@@ -12,7 +12,9 @@ import {
   faStar,
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
-import { getRepo, ApiError } from '@/lib/api';
+import { getRepo, ApiError, GUEST_REPO_LIMIT_CODE } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { GuestRepoLimit } from './GuestRepoLimit';
 import { formatSize } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
 import { CityScene } from './CityScene';
@@ -29,6 +31,8 @@ export function CityView() {
 
   const [data, setData] = useState<RepoCityData | null>(null);
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
+  const { user, refreshMe } = useAuth();
   const [hovered, setHovered] = useState<RepoFile | null>(null);
   const [selected, setSelected] = useState<RepoFile | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -40,17 +44,24 @@ export function CityView() {
 
     setData(null);
     setError('');
+    setErrorCode('');
     setSelected(null);
     setHighlighted([]);
 
     getRepo(owner, repo, controller.signal)
-      .then(setData)
+      .then((city) => {
+        setData(city);
+        if (!user) void refreshMe(); // guest: aaj ki repos ki ginti update
+      })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         setError(err instanceof ApiError ? err.message : 'Something went wrong');
+        setErrorCode(err instanceof ApiError ? (err.code ?? '') : '');
       });
 
     return () => controller.abort(); // page chhorne par request cancel
+    // user/refreshMe badalne par shehar dobara load nahi karna
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [owner, repo]);
 
   function closeChat() {
@@ -73,6 +84,10 @@ export function CityView() {
       setHighlighted(data.files.filter((f) => f.path.startsWith(`${path}/`)).map((f) => f.path));
     }
     setOverviewOpen(false);
+  }
+
+  if (errorCode === GUEST_REPO_LIMIT_CODE) {
+    return <GuestRepoLimit owner={owner} repo={repo} message={error} />;
   }
 
   if (error) {

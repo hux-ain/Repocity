@@ -13,7 +13,13 @@ import {
   sanitizeReturnTo,
   upsertUser,
 } from '../services/auth.service';
-import { getGuestLimit, getGuestQuestionsLeft, isGuestQuotaActive } from '../services/guestQuota.service';
+import {
+  getGuestLimit,
+  getGuestQuestionsLeft,
+  getGuestRepoLimit,
+  getGuestRepos,
+  isGuestQuotaActive,
+} from '../services/guestQuota.service';
 import {
   OAUTH_RETURN_COOKIE,
   OAUTH_STATE_COOKIE,
@@ -109,9 +115,11 @@ export async function getMe(req: Request, res: Response): Promise<void> {
 
   // Guest ki ginti na mil sake (jaise table na bani ho) to bhi login chalta rahe
   let guestQuestionsLeft: number | null = null;
+  let guestRepos: string[] | null = null;
   if (showGuestQuota) {
     try {
       guestQuestionsLeft = await getGuestQuestionsLeft(req.ip);
+      guestRepos = await getGuestRepos(req.ip);
     } catch (error) {
       console.error('⚠️  Could not read guest quota (did you run npm run db:migrate?):', error instanceof Error ? error.message : error);
     }
@@ -125,6 +133,8 @@ export async function getMe(req: Request, res: Response): Promise<void> {
       // Guest ke aaj ke muft sawal (login ho to null = koi ginti nahi)
       guestQuestionLimit: showGuestQuota ? getGuestLimit() : null,
       guestQuestionsLeft,
+      guestRepoLimit: showGuestQuota ? getGuestRepoLimit() : null,
+      guestRepos, // aaj kholi hui repos ("owner/name")
     },
   });
 }

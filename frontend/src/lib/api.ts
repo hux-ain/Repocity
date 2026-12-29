@@ -29,6 +29,7 @@ export class ApiError extends Error {
 }
 
 export const GUEST_LIMIT_CODE = 'GUEST_LIMIT';
+export const GUEST_REPO_LIMIT_CODE = 'GUEST_REPO_LIMIT';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;

@@ -84,6 +84,8 @@ export interface MeResponse {
   loginEnabled: boolean;
   guestQuestionLimit: number | null;
   guestQuestionsLeft: number | null;
+  guestRepoLimit: number | null;
+  guestRepos: string[] | null; // aaj kholi hui repos, "owner/name"
 }
 
 export interface RecentRepo {

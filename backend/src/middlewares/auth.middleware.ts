@@ -3,6 +3,7 @@ import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
 import { SESSION_COOKIE, clearSessionOptions } from '../utils/cookies';
 import { findUserBySessionToken } from '../services/auth.service';
+import { assertGuestCanOpenRepo, isGuestQuotaActive } from '../services/guestQuota.service';
 
 // Har request par: cookie hai to user dhoondo. Na mile to bhi request chalti rahe (guest).
 export const loadUser: RequestHandler = async (req, res, next) => {
@@ -50,4 +51,22 @@ export const checkOrigin: RequestHandler = (req, _res, next) => {
     return;
   }
   next();
+};
+
+// Guest sirf din ki had tak alag repos khol sakta hai (login wale par koi had nahi)
+export const guestRepoGate: RequestHandler = async (req, _res, next) => {
+  if (req.user || !isGuestQuotaActive()) {
+    next();
+    return;
+  }
+
+  const owner = typeof req.params.owner === 'string' ? req.params.owner : '';
+  const repo = typeof req.params.repo === 'string' ? req.params.repo : '';
+
+  try {
+    await assertGuestCanOpenRepo(req.ip, owner, repo);
+    next();
+  } catch (error) {
+    next(error);
+  }
 };

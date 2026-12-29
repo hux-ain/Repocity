@@ -5,9 +5,12 @@ import { clearChatHistoryHandler, getChatHistoryHandler, postChat } from '../con
 import { getOverview } from '../controllers/overview.controller';
 import { getDiagrams } from '../controllers/diagram.controller';
 import { aiLimiter } from '../middlewares/rateLimit.middleware';
-import { requireAuth } from '../middlewares/auth.middleware';
+import { guestRepoGate, requireAuth } from '../middlewares/auth.middleware';
 
 const router = Router();
+
+// Guest: din mein sirf 2 alag repos (har repo route par check)
+router.use('/:owner/:repo', guestRepoGate);
 
 // GET /api/repos/:owner/:repo?refresh=true
 router.get('/:owner/:repo', getRepo);

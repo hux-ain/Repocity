@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getLoginUrl, getMe, logout as logoutRequest } from '@/lib/api';
-import type { AuthUser } from '@/types';
+import type { AuthUser, MeResponse } from '@/types';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -11,6 +11,9 @@ interface AuthContextValue {
   guestQuestionLimit: number | null; // null = koi pabandi nahi (login ho, ya login band ho)
   guestQuestionsLeft: number | null;
   setGuestQuestionsLeft: (left: number | null) => void;
+  guestRepoLimit: number | null;
+  guestRepos: string[];
+  refreshMe: () => Promise<void>; // guest ki ginti dobara lao
   login: (returnTo?: string) => void;
   logout: () => Promise<void>;
 }
@@ -23,18 +26,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loginEnabled, setLoginEnabled] = useState(false);
   const [guestQuestionLimit, setGuestQuestionLimit] = useState<number | null>(null);
   const [guestQuestionsLeft, setGuestQuestionsLeft] = useState<number | null>(null);
+  const [guestRepoLimit, setGuestRepoLimit] = useState<number | null>(null);
+  const [guestRepos, setGuestRepos] = useState<string[]>([]);
+
+  const applyMe = useCallback((me: MeResponse) => {
+    setUser(me.user);
+    setLoginEnabled(me.loginEnabled);
+    setGuestQuestionLimit(me.guestQuestionLimit);
+    setGuestQuestionsLeft(me.guestQuestionsLeft);
+    setGuestRepoLimit(me.guestRepoLimit ?? null);
+    setGuestRepos(me.guestRepos ?? []);
+  }, []);
+
+  const refreshMe = useCallback(async () => {
+    try {
+      applyMe(await getMe());
+    } catch {
+      // backend na mile to purani maloomat hi rehne do
+    }
+  }, [applyMe]);
 
   // Page khulte hi poochho: "main kaun hun?"
   useEffect(() => {
     const controller = new AbortController();
 
     getMe(controller.signal)
-      .then((me) => {
-        setUser(me.user);
-        setLoginEnabled(me.loginEnabled);
-        setGuestQuestionLimit(me.guestQuestionLimit);
-        setGuestQuestionsLeft(me.guestQuestionsLeft);
-      })
+      .then(applyMe)
       .catch(() => {
         // Backend band ho to bhi app chale, bas guest ki tarah
         setUser(null);
@@ -44,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [applyMe]);
 
   const login = useCallback((returnTo?: string) => {
     const target = returnTo ?? `${window.location.pathname}${window.location.search}`;
@@ -56,15 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await logoutRequest();
     } finally {
       setUser(null);
-      // Guest ban gaye: aaj ke bache sawal dobara poochho
-      getMe()
-        .then((me) => {
-          setGuestQuestionLimit(me.guestQuestionLimit);
-          setGuestQuestionsLeft(me.guestQuestionsLeft);
-        })
-        .catch(() => undefined);
+      void refreshMe(); // guest ban gaye: aaj ki ginti dobara lao
     }
-  }, []);
+  }, [refreshMe]);
 
   const value = useMemo(
     () => ({
@@ -74,10 +85,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       guestQuestionLimit,
       guestQuestionsLeft,
       setGuestQuestionsLeft,
+      guestRepoLimit,
+      guestRepos,
+      refreshMe,
       login,
       logout,
     }),
-    [user, loading, loginEnabled, guestQuestionLimit, guestQuestionsLeft, login, logout]
+    [user, loading, loginEnabled, guestQuestionLimit, guestQuestionsLeft, guestRepoLimit, guestRepos, refreshMe, login, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

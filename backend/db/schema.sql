@@ -96,3 +96,11 @@ CREATE TABLE IF NOT EXISTS repo_diagrams (
   model       VARCHAR(100) NOT NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Guest (bina login) har din kaunsi repos khol chuka hai (had: GUEST_FREE_REPOS, default 2)
+CREATE TABLE IF NOT EXISTS guest_repo_views (
+  key_hash  CHAR(64) NOT NULL,
+  day       DATE NOT NULL DEFAULT CURRENT_DATE,
+  repo_key  VARCHAR(220) NOT NULL,
+  PRIMARY KEY (key_hash, day, repo_key)
+);

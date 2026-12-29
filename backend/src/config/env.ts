@@ -19,6 +19,8 @@ const envSchema = z.object({
 
   // Bina login ke har din kitne AI chat sawal muft (sirf jab GitHub login on ho)
   GUEST_FREE_QUESTIONS: z.coerce.number().int().min(0).max(100).default(3),
+  // Bina login ke har din kitni alag repos khol sakte hain
+  GUEST_FREE_REPOS: z.coerce.number().int().min(0).max(100).default(2),
 });
 
 const parsed = envSchema.safeParse(process.env);
