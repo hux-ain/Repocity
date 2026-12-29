@@ -1,3 +1,5 @@
+/// <reference path="./types/express.d.ts" />
+// Upar wali line: req.user aur req.clientIp ki pehchan (Vercel sirf imported files dekhta hai)
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
