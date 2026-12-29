@@ -13,10 +13,12 @@ import {
   faRobot,
   faRotateRight,
   faBullseye,
+  faSitemap,
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { getRepoOverview, ApiError } from '@/lib/api';
 import { FlowDiagram } from './FlowDiagram';
+import { UmlDiagrams } from './UmlDiagrams';
 import { FolderTree } from './FolderTree';
 import type { RepoFile, RepoOverview } from '@/types';
 
@@ -185,6 +187,11 @@ export function OverviewPanel({ owner, repo, files, onClose, onSelectPath }: Ove
             {/* How it works */}
             <Section title="How it works" icon={faDiagramProject} delay={80}>
               <FlowDiagram flow={overview.flow} />
+            </Section>
+
+            {/* UML diagrams */}
+            <Section title="UML diagrams" icon={faSitemap} delay={120}>
+              <UmlDiagrams owner={owner} repo={repo} onSelectPath={onSelectPath} />
             </Section>
 
             {/* Architecture */}

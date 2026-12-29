@@ -88,3 +88,11 @@ CREATE TABLE IF NOT EXISTS guest_ai_usage (
   used      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (key_hash, day)
 );
+
+-- AI ke banaye UML diagrams (use case, class, activity, sequence), 7 din ka cache
+CREATE TABLE IF NOT EXISTS repo_diagrams (
+  repo_id     BIGINT PRIMARY KEY REFERENCES repos(id) ON DELETE CASCADE,
+  diagrams    TEXT NOT NULL,
+  model       VARCHAR(100) NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

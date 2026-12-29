@@ -32,7 +32,7 @@ function scoreKeyFile(file: RepoFile): number {
   return 0;
 }
 
-function pickKeyFiles(files: RepoFile[]): RepoFile[] {
+export function pickKeyFiles(files: RepoFile[]): RepoFile[] {
   return files
     .map((file) => ({ file, score: scoreKeyFile(file) }))
     .filter((entry) => entry.score > 0)

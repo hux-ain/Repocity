@@ -3,6 +3,7 @@ import { getRepo } from '../controllers/repo.controller';
 import { getSummary } from '../controllers/summary.controller';
 import { clearChatHistoryHandler, getChatHistoryHandler, postChat } from '../controllers/chat.controller';
 import { getOverview } from '../controllers/overview.controller';
+import { getDiagrams } from '../controllers/diagram.controller';
 import { aiLimiter } from '../middlewares/rateLimit.middleware';
 import { requireAuth } from '../middlewares/auth.middleware';
 
@@ -16,6 +17,9 @@ router.get('/:owner/:repo/summary', aiLimiter, getSummary);
 
 // GET /api/repos/:owner/:repo/overview?refresh=true   (scope, architecture, flow, folders)
 router.get('/:owner/:repo/overview', aiLimiter, getOverview);
+
+// GET /api/repos/:owner/:repo/diagrams?refresh=true   (UML: use case, class, activity, sequence)
+router.get('/:owner/:repo/diagrams', aiLimiter, getDiagrams);
 
 // POST /api/repos/:owner/:repo/chat   body: { message, history, selectedPath }
 router.post('/:owner/:repo/chat', aiLimiter, postChat);

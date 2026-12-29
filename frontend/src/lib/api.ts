@@ -6,6 +6,7 @@ import type {
   MeResponse,
   RecentRepo,
   RepoCityData,
+  RepoDiagrams,
   RepoOverview,
   SavedChatMessage,
   UserRepo,
@@ -128,4 +129,9 @@ export function getMyRepos(refresh = false, signal?: AbortSignal): Promise<UserR
 // Login page ka link (wapas usi page par aane ke liye)
 export function getLoginPageUrl(returnTo: string): string {
   return returnTo && returnTo !== '/' ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login';
+}
+
+// UML diagrams (use case, class, activity, sequence)
+export function getRepoDiagrams(owner: string, repo: string, refresh = false, signal?: AbortSignal): Promise<RepoDiagrams> {
+  return request<RepoDiagrams>(`${repoPath(owner, repo)}/diagrams${refresh ? '?refresh=true' : ''}`, { signal });
 }

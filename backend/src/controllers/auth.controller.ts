@@ -107,6 +107,16 @@ export async function githubCallback(req: Request, res: Response): Promise<void>
 export async function getMe(req: Request, res: Response): Promise<void> {
   const showGuestQuota = !req.user && isGuestQuotaActive();
 
+  // Guest ki ginti na mil sake (jaise table na bani ho) to bhi login chalta rahe
+  let guestQuestionsLeft: number | null = null;
+  if (showGuestQuota) {
+    try {
+      guestQuestionsLeft = await getGuestQuestionsLeft(req.ip);
+    } catch (error) {
+      console.error('⚠️  Could not read guest quota (did you run npm run db:migrate?):', error instanceof Error ? error.message : error);
+    }
+  }
+
   res.json({
     success: true,
     data: {
@@ -114,7 +124,7 @@ export async function getMe(req: Request, res: Response): Promise<void> {
       loginEnabled: isGitHubLoginEnabled,
       // Guest ke aaj ke muft sawal (login ho to null = koi ginti nahi)
       guestQuestionLimit: showGuestQuota ? getGuestLimit() : null,
-      guestQuestionsLeft: showGuestQuota ? await getGuestQuestionsLeft(req.ip) : null,
+      guestQuestionsLeft,
     },
   });
 }

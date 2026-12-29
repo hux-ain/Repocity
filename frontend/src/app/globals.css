@@ -121,3 +121,13 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Tailwind v4 buttons par normal teer dikhata hai: click hone wali cheezon par haath ka cursor */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}

@@ -114,3 +114,46 @@ export interface UserRepo {
   archived: boolean;
   pushedAt: string | null;
 }
+
+/* ---------- UML diagrams ---------- */
+
+export interface UseCaseDiagram {
+  systemName: string;
+  actors: { id: string; name: string }[];
+  useCases: { id: string; name: string }[];
+  links: { actor: string; useCase: string }[];
+  relations: { from: string; to: string; type: 'include' | 'extend' }[];
+}
+
+export interface ClassDiagram {
+  classes: { name: string; stereotype: string; path: string | null; attributes: string[]; methods: string[] }[];
+  relations: {
+    from: string;
+    to: string;
+    type: 'inheritance' | 'implementation' | 'composition' | 'aggregation' | 'association' | 'dependency';
+    label: string;
+  }[];
+}
+
+export interface ActivityDiagram {
+  title: string;
+  steps: { id: string; type: 'start' | 'action' | 'decision' | 'end'; label: string }[];
+  transitions: { from: string; to: string; label: string }[];
+}
+
+export interface SequenceDiagram {
+  title: string;
+  participants: { id: string; name: string; kind: 'actor' | 'participant' | 'database' }[];
+  messages: { from: string; to: string; text: string; kind: 'call' | 'reply' }[];
+}
+
+export interface RepoDiagrams {
+  useCase: UseCaseDiagram;
+  classDiagram: ClassDiagram;
+  activity: ActivityDiagram;
+  sequence: SequenceDiagram;
+  readFiles: string[];
+  model: string;
+  cached: boolean;
+  createdAt: string;
+}

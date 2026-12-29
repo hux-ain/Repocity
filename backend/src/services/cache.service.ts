@@ -2,6 +2,7 @@ import { sql } from '../config/db';
 import type { RepoData, RepoFile } from '../types/repo.types';
 import type { AiFileSummary } from '../types/summary.types';
 import type { RepoOverview } from '../types/overview.types';
+import type { RepoDiagrams } from '../types/diagram.types';
 
 interface StoredTree {
   truncated: boolean;
@@ -172,6 +173,43 @@ export async function saveOverview(repoId: number, overview: RepoOverview, model
     VALUES (${repoId}, ${JSON.stringify(overview)}, ${model})
     ON CONFLICT (repo_id) DO UPDATE SET
       overview   = EXCLUDED.overview,
+      model      = EXCLUDED.model,
+      created_at = NOW()
+  `;
+}
+
+/* ---------- UML diagrams ---------- */
+
+export async function getCachedDiagrams(
+  repoId: number
+): Promise<{ diagrams: RepoDiagrams; model: string; createdAt: string } | null> {
+  const rows = await sql`
+    SELECT diagrams, model, created_at
+    FROM repo_diagrams
+    WHERE repo_id = ${repoId}
+      AND created_at > NOW() - INTERVAL '7 days'
+    LIMIT 1
+  `;
+
+  if (rows.length === 0) return null;
+
+  try {
+    return {
+      diagrams: JSON.parse(rows[0].diagrams) as RepoDiagrams,
+      model: rows[0].model,
+      createdAt: new Date(rows[0].created_at).toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveDiagrams(repoId: number, diagrams: RepoDiagrams, model: string): Promise<void> {
+  await sql`
+    INSERT INTO repo_diagrams (repo_id, diagrams, model)
+    VALUES (${repoId}, ${JSON.stringify(diagrams)}, ${model})
+    ON CONFLICT (repo_id) DO UPDATE SET
+      diagrams   = EXCLUDED.diagrams,
       model      = EXCLUDED.model,
       created_at = NOW()
   `;
