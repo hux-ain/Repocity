@@ -5,6 +5,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: AuthUser;
+      clientIp: string; // asli user ki IP (frontend proxy ke peeche bhi)
     }
   }
 }

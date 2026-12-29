@@ -64,7 +64,7 @@ export const guestRepoGate: RequestHandler = async (req, _res, next) => {
   const repo = typeof req.params.repo === 'string' ? req.params.repo : '';
 
   try {
-    await assertGuestCanOpenRepo(req.ip, owner, repo);
+    await assertGuestCanOpenRepo(req.clientIp, owner, repo);
     next();
   } catch (error) {
     next(error);

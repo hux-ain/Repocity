@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "RepoCity API - GitHub repo as a 3D city with AI summaries",
   "main": "dist/server.js",
+  "type": "commonjs",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",

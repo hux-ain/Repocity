@@ -21,7 +21,7 @@ export async function getRepo(req: Request, res: Response): Promise<void> {
 
   // Guest: repo khul gayi to aaj ki ginti mein shamil
   if (!req.user && isGuestQuotaActive()) {
-    await recordGuestRepo(req.ip, data.owner, data.name);
+    await recordGuestRepo(req.clientIp, data.owner, data.name);
   }
 
   res.json({ success: true, data });

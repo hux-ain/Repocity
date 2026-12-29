@@ -118,8 +118,8 @@ export async function getMe(req: Request, res: Response): Promise<void> {
   let guestRepos: string[] | null = null;
   if (showGuestQuota) {
     try {
-      guestQuestionsLeft = await getGuestQuestionsLeft(req.ip);
-      guestRepos = await getGuestRepos(req.ip);
+      guestQuestionsLeft = await getGuestQuestionsLeft(req.clientIp);
+      guestRepos = await getGuestRepos(req.clientIp);
     } catch (error) {
       console.error('⚠️  Could not read guest quota (did you run npm run db:migrate?):', error instanceof Error ? error.message : error);
     }

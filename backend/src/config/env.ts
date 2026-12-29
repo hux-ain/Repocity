@@ -21,6 +21,10 @@ const envSchema = z.object({
   GUEST_FREE_QUESTIONS: z.coerce.number().int().min(0).max(100).default(3),
   // Bina login ke har din kitni alag repos khol sakte hain
   GUEST_FREE_REPOS: z.coerce.number().int().min(0).max(100).default(2),
+
+  // Frontend (Next.js) aur backend ke beech khufiya chabi. Production mein zaroor lagao:
+  // is ke saath backend sirf apne frontend se aayi request maanta hai, aur asli user IP jaanta hai.
+  PROXY_SECRET: z.string().min(32, 'PROXY_SECRET must be at least 32 characters').optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

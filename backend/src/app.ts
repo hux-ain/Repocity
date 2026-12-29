@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import { env, isDev } from './config/env';
 import { apiLimiter } from './middlewares/rateLimit.middleware';
 import { checkOrigin, loadUser } from './middlewares/auth.middleware';
+import { resolveClientIp } from './middlewares/clientIp.middleware';
 import { notFound, errorHandler } from './middlewares/error.middleware';
 import healthRoutes from './routes/health.routes';
 import repoRoutes from './routes/repo.routes';
@@ -14,8 +15,8 @@ import meRoutes from './routes/me.routes';
 
 export const app = express();
 
-// Hosting (Render) aur Next.js dono proxy ki tarah aage request bhejte hain.
-// Is ke baghair rate limiter har user ko ek hi IP samjhega.
+// Hosting aur Next.js dono proxy ki tarah aage request bhejte hain.
+// Asli user IP production mein frontend bhejta hai (dekho clientIp.middleware.ts).
 app.set('trust proxy', 1);
 
 // Security & parsing
@@ -34,6 +35,9 @@ if (isDev) {
   app.use(morgan('dev'));
 }
 
+// Asli user IP (rate limit aur guest hadon ke liye), phir rate limit, phir login check
+app.use(resolveClientIp);
+
 // Rate limit, phir login check (user ka pata ho to AI limit zyada milti hai)
 app.use('/api', apiLimiter);
 app.use('/api', checkOrigin);
@@ -48,3 +52,6 @@ app.use('/api/repos', repoRoutes);
 // 404 + error handler (hamesha sab se aakhir mein)
 app.use(notFound);
 app.use(errorHandler);
+
+// Vercel isi file ko dhoondta hai aur default export ko chalata hai
+export default app;

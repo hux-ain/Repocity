@@ -4,6 +4,7 @@ import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: 100,
+  keyGenerator: (req) => ipKeyGenerator(req.clientIp),
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
@@ -20,7 +21,7 @@ const USER_AI_LIMIT = 30;
 export const aiLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   limit: (req) => (req.user ? USER_AI_LIMIT : GUEST_AI_LIMIT),
-  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipKeyGenerator(req.ip ?? 'unknown')),
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipKeyGenerator(req.clientIp)),
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: (req: { user?: unknown }) => ({

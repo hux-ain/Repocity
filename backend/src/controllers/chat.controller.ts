@@ -12,14 +12,14 @@ export async function postChat(req: Request, res: Response): Promise<void> {
 
   // Guest: pehle ek muft sawal kaato (khatam hon to yahin 403 GUEST_LIMIT)
   const isGuest = !req.user && isGuestQuotaActive();
-  const guestQuestionsLeft = isGuest ? await useGuestQuestion(req.ip) : null;
+  const guestQuestionsLeft = isGuest ? await useGuestQuestion(req.clientIp) : null;
 
   let data;
   try {
     data = await chatWithRepo({ owner, repo, message, history, selectedPath });
   } catch (error) {
     if (isGuest) {
-      await refundGuestQuestion(req.ip).catch(() => undefined);
+      await refundGuestQuestion(req.clientIp).catch(() => undefined);
     }
     throw error;
   }
